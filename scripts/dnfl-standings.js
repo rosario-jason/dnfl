@@ -282,7 +282,7 @@
         const currentYearNum = new Date().getFullYear();
         const parsedTargetYear = parseInt(targetYear, 10);
         const isHistoric = parsedTargetYear < currentYearNum;
-        const isEndOfSeason = cachedCurrentWeek > cachedLastRegWeek;
+        const isEndOfSeason = cachedCurrentWeek >= cachedLastRegWeek;
 
         if (!hasSeasonStarted) {
             disclaimerHtml = `<div class="dnfl-legend-note">*Pre-season view. Seedings and icons will calculate after Week 1 games complete.</div>`;
