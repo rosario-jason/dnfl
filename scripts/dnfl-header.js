@@ -10,11 +10,11 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "DNFL Bracket v1.1",
+        VERSION: "DNFL Bracket 1.2",
         BASE_URL: "https://dnfl.live/scripts/",
 
         STYLESHEETS: [
-            { id: "dnfl-global-css", url: "https://dnfl.live/css/dnfl-global-bracket-v1.css" }
+            { id: "dnfl-global-css", url: "https://dnfl.live/css/dnfl-global-bracket_v1.css" }
         ],
 
         INFRASTRUCTURE: [
