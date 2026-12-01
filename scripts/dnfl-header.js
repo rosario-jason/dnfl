@@ -10,7 +10,7 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "4.13 Bracket v1",
+        VERSION: "DNFL Bracket v1",
         BASE_URL: "https://dnfl.live/scripts/",
 
         STYLESHEETS: [
