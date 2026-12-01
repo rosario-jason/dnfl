@@ -1,0 +1,194 @@
+{
+  "version": "1.0",
+  "description": "Duke Networking Fantasy League (DNFL) Postseason Tournament Structures Configuration",
+  "structures": {
+    "STYLE_LEGACY_TRIO": {
+      "name": "Split Conference Trio (2x Conference + Super Bowl)",
+      "seasonRanges": [
+        "2006-2025"
+      ],
+      "layout": "stitched_three_bracket",
+      "totalSeeds": 12,
+      "mflBrackets": {
+        "confTop": "1",
+        "confBottom": "2",
+        "superBowl": "3"
+      },
+      "conferences": [
+        {
+          "mflBracketKey": "confTop",
+          "side": "top"
+        },
+        {
+          "mflBracketKey": "confBottom",
+          "side": "bottom"
+        }
+      ],
+      "rounds": [
+        {
+          "roundNum": 1,
+          "name": "Wild Card",
+          "week": 13,
+          "hasByes": true
+        },
+        {
+          "roundNum": 2,
+          "name": "Conference Semifinals",
+          "week": 14,
+          "hasByes": false
+        },
+        {
+          "roundNum": 3,
+          "name": "Conference Finals",
+          "week": 15,
+          "hasByes": false
+        },
+        {
+          "roundNum": 4,
+          "name": "DNFL Super Bowl",
+          "week": 16,
+          "hasByes": false,
+          "mflBracketKey": "superBowl"
+        }
+      ]
+    },
+    "STYLE_SINGLE_16": {
+      "name": "16-Team Single Elimination Championship",
+      "seasonRanges": [
+        "2026"
+      ],
+      "layout": "standard_tree",
+      "totalSeeds": 16,
+      "mflBrackets": {
+        "main": "1"
+      },
+      "conferences": null,
+      "rounds": [
+        {
+          "roundNum": 1,
+          "name": "Sweet 16",
+          "week": 13,
+          "matchupCount": 8,
+          "hasByes": false
+        },
+        {
+          "roundNum": 2,
+          "name": "Elite 8",
+          "week": 14,
+          "matchupCount": 4,
+          "hasByes": false
+        },
+        {
+          "roundNum": 3,
+          "name": "Final 4",
+          "week": 15,
+          "matchupCount": 2,
+          "hasByes": false
+        },
+        {
+          "roundNum": 4,
+          "name": "DNFL Super Bowl",
+          "week": 16,
+          "matchupCount": 1,
+          "hasByes": false
+        }
+      ]
+    },
+    "STYLE_PRO_REL_12_4": {
+      "name": "12-Team Premier Split + 4-Team Bedeviled Promotion",
+      "seasonRanges": [
+        "2027+"
+      ],
+      "layout": "two_halves",
+      "tournaments": [
+        {
+          "id": "premier",
+          "name": "Premier Championship",
+          "mflBracketKey": "1",
+          "layout": "two_halves",
+          "totalSeeds": 12,
+          "conferences": [
+            {
+              "seeds": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "side": "top"
+            },
+            {
+              "seeds": [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "side": "bottom"
+            }
+          ],
+          "rounds": [
+            {
+              "roundNum": 1,
+              "name": "Wild Card",
+              "week": 13,
+              "byes": [
+                1,
+                2
+              ],
+              "matchupCount": 4
+            },
+            {
+              "roundNum": 2,
+              "name": "Conference Semifinals",
+              "week": 14,
+              "byes": [],
+              "matchupCount": 4
+            },
+            {
+              "roundNum": 3,
+              "name": "Conference Finals",
+              "week": 15,
+              "byes": [],
+              "matchupCount": 2
+            },
+            {
+              "roundNum": 4,
+              "name": "DNFL Super Bowl",
+              "week": 16,
+              "byes": [],
+              "matchupCount": 1
+            }
+          ]
+        },
+        {
+          "id": "bedeviled",
+          "name": "Bedeviled Promotion Tournament",
+          "mflBracketKey": "2",
+          "layout": "standard_tree",
+          "totalSeeds": 4,
+          "rounds": [
+            {
+              "roundNum": 1,
+              "name": "Promotion Semifinals",
+              "week": 13,
+              "matchupCount": 2,
+              "hasByes": false
+            },
+            {
+              "roundNum": 2,
+              "name": "Bedeviled Championship",
+              "week": 14,
+              "matchupCount": 1,
+              "hasByes": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
