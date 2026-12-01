@@ -14,7 +14,7 @@
         BASE_URL: "https://dnfl.live/scripts/",
 
         STYLESHEETS: [
-            { id: "dnfl-global-css", url: "https://dnfl.live/css/dnfl-global-bracket_v1.css" }
+            { id: "dnfl-global-css", url: "https://dnfl.live/css/dnfl-global-bracket-v1.css" }
         ],
 
         INFRASTRUCTURE: [
