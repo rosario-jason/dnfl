@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Standings Engine v4.12 (Postseason Lock)
+   DNFL Standings Engine v4.13 (Postseason Lock + Current Week Fix)
    ========================================================================== */
 
 (function() {
@@ -147,9 +147,10 @@
                 throw new Error("DNFL API middleware unavailable.");
             }
 
-            const [standingsResponse, leagueResponse, rawRulesJson] = await Promise.all([
+            const [standingsResponse, leagueResponse, currentWeeklyResponse, rawRulesJson] = await Promise.all([
                 apiClient.fetchData("leagueStandings"),
                 apiClient.fetchData("league"),
+                apiClient.fetchData("weeklyResults").catch(() => null),
                 apiClient.fetchRawText(rulesUrl).catch(err => {
                     console.warn("[DNFL Standings] Could not load standings_rules.json, using fallback rules.", err);
                     return null;
@@ -188,7 +189,16 @@
 
             cachedLastRegWeek = parseInt(leagueResponse.league?.lastRegularSeasonWeek || 14, 10);
 
-            const mflReportedWk = parseInt(leagueResponse.league?.currentWk || leagueResponse.league?.currentWeek || 0, 10);
+            const mflReportedWk = parseInt(
+                currentWeeklyResponse?.weeklyResults?.week
+                || currentWeeklyResponse?.weeklyResults?.currentWk
+                || leagueResponse.league?.currentWk
+                || leagueResponse.league?.currentWeek
+                || window.current_week
+                || window.mflCurrentWk
+                || 0,
+                10
+            );
             const maxGamesPlayed = cachedStandingsFranchises.reduce((maxG, s) => {
                 const games = parseInt(s.h2hw || s.w || 0, 10) + parseInt(s.h2hl || s.l || 0, 10) + parseInt(s.h2ht || s.t || 0, 10);
                 return Math.max(maxG, games);

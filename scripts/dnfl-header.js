@@ -10,7 +10,7 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "DNFL Standings v4.12",
+        VERSION: "DNFL Standings v4.13",
         BASE_URL: "https://dnfl.live/scripts/",
 
         STYLESHEETS: [
@@ -27,7 +27,7 @@
 
         FEATURE_MODULES: [
             // { name: "ui-enhancements", url: "dnfl-ui-enhancements-TEST.js" },
-            { name: "standings", url: "dnfl-standings-v4_12.js" },
+            { name: "standings", url: "dnfl-standings-v4_13.js" },
             { name: "rankings",  url: "dnfl-rankings-v4_14.js" },
             { name: "podcast",   url: "dnfl-podcast.js" },
             { name: "rules",     url: "dnfl-rules.js" },
