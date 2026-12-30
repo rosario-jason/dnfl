@@ -10,36 +10,30 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "Popups JR2",
-        BASE_URL: "https://dnfl.live/test/scripts/",
+        VERSION: "5.0.0-skeleton",
+        BASE_URL: "https://dnfl.live/test-v5/scripts/",
 
         STYLESHEETS: [
-            { id: "dnfl-global-css", url: "https://dnfl.live/test/css/dnfl-global-TEST-popups_JR.css" }
+            { id: "dnfl-global-css", url: "https://dnfl.live/test-v5/css/dnfl-global-v5.css" }
         ],
 
         INFRASTRUCTURE: [
             { name: "fontawesome", url: "https://kit.fontawesome.com/aa3dbf3e4a.js", isExternal: true },
             { name: "papaparse", url: "https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.6.1/papaparse.min.js", isExternal: true },
             { name: "marked",     url: "https://cdn.jsdelivr.net/npm/marked/marked.min.js", isExternal: true },
-            { name: "api-client", url: "dnfl-api-client-v4_11.js" }
+            { name: "api-client", url: "dnfl-api-client-v5.js" }
         ],
 
         FEATURE_MODULES: [
             // { name: "ui-enhancements", url: "dnfl-ui-enhancements-TEST.js" },
-            { name: "popups",    url: "dnfl-popups-v4_JR.js" },
-            { name: "standings", url: "dnfl-standings-v4_11.js" },
-            { name: "rankings",  url: "dnfl-rankings-v4_11.js" },
-            { name: "podcast",   url: "dnfl-podcast-v4_11.js" },
-            { name: "rules",     url: "dnfl-rules-v4_11.js" },
-            { name: "exporter",  url: "dnfl-exporter-v4_11.js" },
-            { name: "lts",       url: "dnfl-lts-v4_11.js" }
+            // ADD DNFL Modules when ready
         ],
 
         CONDITIONAL_LIBRARIES: {
-            chartjs: {
-                url: "https://cdn.jsdelivr.net/npm/chart.js",
-                targets: ["#dnfl_powerRankingChart", "#dnfl_chartWrapperContainer"]
-            }
+            // chartjs: {
+            //     url: "https://cdn.jsdelivr.net/npm/chart.js",
+            //     targets: ["#dnfl_powerRankingChart", "#dnfl_chartWrapperContainer"]
+            // }
         }
     };
 
@@ -112,7 +106,7 @@
      */
     function loadStylesheet(sheet) {
         return new Promise((resolve) => {
-            const href = sheet.url.startsWith('http') ? sheet.url : CONFIG.BASE_URL + sheet.url;
+            const href = resolveUrl(sheet);
             if (document.querySelector(`link[href="${href}"], link[id="${sheet.id}"]`)) {
                 resolve(href);
                 return;
@@ -160,7 +154,12 @@
                 meta.content = 'width=device-width, initial-scale=1.0';
                 (document.head || document.documentElement).appendChild(meta);
                 console.log(`${tag} Injected mobile viewport meta tag.`);
-        }    
+            } 
+            
+            // Apply DNFL theme scope to body
+            if (document.body) {
+                document.body.classList.add('dnfl');
+            }            
             
             // Stage 1: Global Stylesheets
             if (CONFIG.STYLESHEETS && CONFIG.STYLESHEETS.length > 0) {
@@ -185,7 +184,7 @@
             }
 
             // Stage 3: Conditional Libraries (e.g., Chart.js)
-            if (CONFIG.CONDITIONAL_LIBRARIES) {
+            if (CONFIG.CONDITIONAL_LIBRARIES && Object.keys(CONFIG.CONDITIONAL_LIBRARIES).length > 0) {
                 console.log(`${tag} Stage 3/4: Evaluating Conditional Libraries...`);
                 for (const libKey in CONFIG.CONDITIONAL_LIBRARIES) {
                     const lib = CONFIG.CONDITIONAL_LIBRARIES[libKey];
