@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Base Stylesheet (_base-v5_03.scss)
+   DNFL Base Stylesheet (_base-v5_04.scss)
    Overrides MFL base typography, colors, links, and outer page shell.
    Scoped under body.dnfl so all rules take precedence cleanly.
    ========================================================================== */
@@ -87,15 +87,26 @@ body.dnfl {
   .pagebody {
     max-width: 1320px;
     margin: 0 auto !important;
-    padding: 1rem !important;
+    padding: 0 !important;
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
   }
 
-  /* Transparent Native MFL Module Wrappers */
+  /* Transparent & Zero-Padding Native MFL Module Wrappers */
   #reports,
   .homepagemodule,
+  div[id^="homepagemodule_"],
+  .homepagemodule_content,
+  .homepagecolumn,
+  td.homepagecell,
+  .mobile-wrap {
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
   .homepagemessage {
     background: transparent !important;
     border: none !important;
@@ -104,11 +115,6 @@ body.dnfl {
 
   /* Mobile Spacing & Responsive Adjustments */
   @media (max-width: 768px) {
-    #body_content,
-    .pagebody {
-      padding: 0.5rem !important;
-    }
-
     h1 { font-size: 1.4rem !important; }
     h2 { font-size: 1.2rem !important; }
     h3 { font-size: 1.05rem !important; }
