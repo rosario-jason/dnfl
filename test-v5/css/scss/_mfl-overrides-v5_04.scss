@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_03.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_04.scss)
    ESPN-inspired sticky navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -13,9 +13,12 @@ body.dnfl {
   .myfantasyleague_tabmenu,
   #homepagetabs,
   .myfantasyleague_menu li.mfl-icon,
-  .myfantasyleague_menu li.player-search,
-  #league_reminders,
-  #body_home .homepagemessage {
+  .myfantasyleague_menu li.player-search {
+    display: none !important;
+  }
+
+  &:not(.dnfl-reveal-reminders) #league_reminders,
+  &:not(.dnfl-reveal-notices) #body_home .homepagemessage:not(#league_reminders) {
     display: none !important;
   }
 
@@ -261,6 +264,7 @@ body.dnfl {
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
       z-index: 1100;
       padding: 0.5rem 0;
+      text-align: left;
 
       &.is-open {
         display: block;
@@ -269,6 +273,42 @@ body.dnfl {
       &.dnfl-notif-popover {
         width: 360px;
         max-width: calc(100vw - 1.5rem);
+      }
+
+      /* Neutralize MFL base CSS (.myfantasyleague_menu ul ul { position: absolute; left: -9999px; background: #263e68; }) */
+      ul {
+        position: static !important;
+        left: auto !important;
+        top: auto !important;
+        right: auto !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        display: block !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        white-space: normal !important;
+        float: none !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        list-style: none !important;
+      }
+
+      li {
+        position: static !important;
+        float: none !important;
+        display: block !important;
+        background: transparent !important;
+        width: auto !important;
+        cursor: default !important;
+      }
+
+      li a {
+        text-transform: none !important;
+        line-height: 1.35 !important;
+        float: none !important;
+        background: transparent !important;
       }
     }
 
@@ -326,6 +366,7 @@ body.dnfl {
       list-style: none !important;
       margin: 0 !important;
       padding: 0 !important;
+      display: block !important;
 
       li a {
         display: flex !important;
@@ -336,6 +377,8 @@ body.dnfl {
         font-size: 0.875rem !important;
         font-weight: 500;
         text-decoration: none !important;
+        text-transform: none !important;
+        line-height: 1.35 !important;
 
         &:hover {
           background-color: var(--dnfl-primary-ultra-light, #f0f9ff) !important;
@@ -419,9 +462,10 @@ body.dnfl {
         padding: 0.5rem 0.9rem !important;
         color: var(--dnfl-text-heading, #0f172a) !important;
         font-size: 0.825rem !important;
-        line-height: 1.35;
+        line-height: 1.35 !important;
         font-weight: 500;
         text-decoration: none !important;
+        text-transform: none !important;
         white-space: normal !important;
         border-bottom: 1px solid #f1f5f9;
 
@@ -442,7 +486,7 @@ body.dnfl {
     .dnfl-notif-card {
       padding: 0.55rem 0.9rem !important;
       border-bottom: 1px solid #f1f5f9;
-      background-color: #ffffff;
+      background-color: #ffffff !important;
     }
 
     .dnfl-notif-card-header {
@@ -459,11 +503,13 @@ body.dnfl {
 
     .dnfl-notif-card-summary {
       font-size: 0.825rem !important;
-      line-height: 1.35;
+      line-height: 1.35 !important;
       font-weight: 500;
       color: var(--dnfl-text-heading, #0f172a) !important;
       white-space: normal !important;
       text-decoration: none !important;
+      text-transform: none !important;
+      padding: 0 !important;
       word-break: break-word;
     }
 
@@ -497,10 +543,13 @@ body.dnfl {
     }
 
     .dnfl-notif-open-link {
-      font-size: 0.72rem;
+      display: inline !important;
+      padding: 0 !important;
+      font-size: 0.72rem !important;
       font-weight: 600;
       color: var(--dnfl-text-muted, #555555) !important;
       text-decoration: none !important;
+      text-transform: none !important;
 
       &:hover {
         color: var(--dnfl-primary, #0577B1) !important;
@@ -533,6 +582,10 @@ body.dnfl {
       }
 
       a {
+        display: inline !important;
+        padding: 0 !important;
+        line-height: inherit !important;
+        text-transform: none !important;
         color: var(--dnfl-primary, #0577B1) !important;
         text-decoration: underline !important;
         font-weight: 600;
@@ -542,7 +595,16 @@ body.dnfl {
       ol {
         margin: 0.25rem 0 0.25rem 1.1rem !important;
         padding: 0 !important;
+        width: auto !important;
         list-style: disc !important;
+      }
+
+      ol {
+        list-style: decimal !important;
+      }
+
+      li {
+        display: list-item !important;
       }
 
       table {
