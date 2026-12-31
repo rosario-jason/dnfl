@@ -13,6 +13,7 @@
                 status indicator variables, elevation shadows, and motion timing.
                 Fully aligned with ground-truth dnfl-global-v4_58.css.
    ========================================================================== */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
 :root, .dnfl {
   /* ------------------------------------------------------------------------
      1. PRIMARY BRAND PALETTE
@@ -118,15 +119,18 @@
 }
 
 /* ==========================================================================
-   DNFL Base Stylesheet (_base.scss)
+   DNFL Base Stylesheet (_base-v5_02.scss)
    Overrides MFL base typography, colors, links, and outer page shell.
    Scoped under body.dnfl so all rules take precedence cleanly.
    ========================================================================== */
+/* --------------------------------------------------------------------------
+   1. EXTERNAL FONT LOADING (INTER SYSTEM FONT FAMILY)
+   -------------------------------------------------------------------------- */
 body.dnfl {
   background-color: var(--dnfl-bg-subhead, #f1f5f9) !important;
   color: var(--dnfl-text-main, #121212) !important;
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
-  font-size: 16px !important;
+  font-size: 14px !important;
   line-height: 1.5 !important;
   margin: 0 !important;
   padding: 0 !important;
@@ -205,7 +209,7 @@ body.dnfl .homepagemessage {
   box-shadow: none !important;
 }
 body.dnfl {
-  /* Mobile Spacing Adjustments */
+  /* Mobile Spacing & Responsive Adjustments */
 }
 @media (max-width: 768px) {
   body.dnfl #body_content,
@@ -220,6 +224,9 @@ body.dnfl {
   }
   body.dnfl h3 {
     font-size: 1.05rem !important;
+  }
+  body.dnfl .dnfl-hide-mobile {
+    display: none !important;
   }
 }
 
