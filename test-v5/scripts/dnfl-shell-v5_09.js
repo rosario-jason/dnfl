@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_08.js)
+   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_09.js)
    Duke Networking Fantasy League (DNFL)
    - Injects ESPN-matched left DNFL brand block & right utility icons
    - ESPN-style 2-column Account/Login dropdown (Welcome, Switch to Commissioner,
@@ -11,21 +11,90 @@
 (function (window, document) {
     'use strict';
 
-    if (window.DNFLShellLoaded_v5_08) return;
-    window.DNFLShellLoaded_v5_08 = true;
+    if (window.DNFLShellLoaded_v5_09) return;
+    window.DNFLShellLoaded_v5_09 = true;
 
     window.DNFL = window.DNFL || {};
 
     const CATEGORY_ICONS = {
-        'my franchise': 'fa-user-shield',
+        'my franchise': 'fa-shield-halved',
+        'franchise': 'fa-shield-halved',
         'league': 'fa-trophy',
         'reports': 'fa-chart-bar',
+        'standings': 'fa-ranking-star',
+        'player research': 'fa-users',
+        'players': 'fa-users',
+        'draft / auction': 'fa-list-ol',
+        'draft/auction': 'fa-list-ol',
+        'draft': 'fa-list-ol',
+        'transactions': 'fa-arrow-right-arrow-left',
         'communication': 'fa-comments',
-        'help': 'fa-circle-question',
-        'commissioner': 'fa-gavel',
+        'communications': 'fa-comments',
         'for commissioners': 'fa-gavel',
-        'account': 'fa-user-circle'
+        'commissioner': 'fa-gavel',
+        'commissioners': 'fa-gavel',
+        'help': 'fa-circle-question',
+        'player search': 'fa-magnifying-glass',
+        'search': 'fa-magnifying-glass',
+        'links': 'fa-link',
+        'home': 'fa-house',
+        'schedule': 'fa-calendar-days',
+        'playoffs': 'fa-crown',
+        'rules': 'fa-book',
+        'scoring': 'fa-calculator',
+        'rosters': 'fa-clipboard-list',
+        'history': 'fa-clock-rotate-left'
     };
+
+    const FALLBACK_ICONS = [
+        'fa-folder',
+        'fa-star',
+        'fa-compass',
+        'fa-sliders',
+        'fa-layer-group',
+        'fa-bolt',
+        'fa-bookmark',
+        'fa-tag'
+    ];
+
+    const MOBILE_SHORT_NAMES = {
+        'my franchise': 'Franchise',
+        'league': 'League',
+        'reports': 'Reports',
+        'standings': 'Standings',
+        'player research': 'Players',
+        'players': 'Players',
+        'draft / auction': 'Draft',
+        'draft/auction': 'Draft',
+        'draft': 'Draft',
+        'transactions': 'Moves',
+        'communication': 'Comms',
+        'communications': 'Comms',
+        'for commissioners': 'Commish',
+        'commissioner': 'Commish',
+        'commissioners': 'Commish',
+        'help': 'Help',
+        'player search': 'Search',
+        'search': 'Search',
+        'links': 'Links',
+        'home': 'Home',
+        'schedule': 'Schedule',
+        'playoffs': 'Playoffs',
+        'rules': 'Rules',
+        'scoring': 'Scoring',
+        'rosters': 'Rosters',
+        'history': 'History'
+    };
+
+    function getMobileShortName(title) {
+        const cleaned = String(title || '').replace(/\s+/g, ' ').trim();
+        const key = cleaned.toLowerCase();
+        if (MOBILE_SHORT_NAMES[key]) return MOBILE_SHORT_NAMES[key];
+        if (cleaned.includes('/')) {
+            return toTitleCase(cleaned.split('/')[0].trim());
+        }
+        return toTitleCase(cleaned);
+    }
 
     function escapeHtml(str) {
         return String(str || '')
@@ -507,7 +576,6 @@
         drawer.innerHTML = `
             <div class="dnfl-mobile-rail"></div>
             <div class="dnfl-mobile-panel">
-                <div class="dnfl-mobile-search-box">${searchFormHtml}</div>
                 <div class="dnfl-mobile-panel-title">Menu</div>
                 <ul class="dnfl-mobile-panel-list"></ul>
             </div>
@@ -541,12 +609,11 @@
             })
             .filter(Boolean);
 
-        // Append Account category in mobile rail
-        const accountData = buildAccountPopoverContent(menuEl);
+        // Append Player Search category in mobile rail
         categories.push({
-            title: 'Account',
-            isAccount: true,
-            accountHtml: accountData.html
+            title: 'Player Search',
+            shortTitle: 'Search',
+            isSearch: true
         });
 
         function renderCategory(catIndex) {
@@ -557,9 +624,11 @@
                 btn.classList.toggle('is-active', idx === catIndex);
             });
 
-            panelTitleEl.textContent = cat.title;
-            if (cat.isAccount) {
-                panelListEl.innerHTML = cat.accountHtml;
+            panelTitleEl.textContent = toTitleCase(cat.title);
+            if (cat.isSearch) {
+                panelListEl.innerHTML = `<li class="dnfl-mobile-search-item">${searchFormHtml}</li>`;
+                const input = panelListEl.querySelector('input[type="text"]');
+                if (input) setTimeout(() => input.focus(), 30);
                 return;
             }
 
@@ -581,13 +650,20 @@
             panelListEl.innerHTML = html;
         }
 
+        const usedIcons = new Set();
         categories.forEach((cat, idx) => {
-            const key = cat.title.toLowerCase();
-            const iconClass = CATEGORY_ICONS[key] || 'fa-folder';
+            const key = cat.title.replace(/\s+/g, ' ').trim().toLowerCase();
+            let iconClass = CATEGORY_ICONS[key];
+            if (!iconClass || usedIcons.has(iconClass)) {
+                iconClass = FALLBACK_ICONS.find(ic => !usedIcons.has(ic)) || 'fa-folder';
+            }
+            usedIcons.add(iconClass);
+
+            const shortLabel = cat.shortTitle || getMobileShortName(cat.title);
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'dnfl-rail-item';
-            btn.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${escapeHtml(cat.title)}</span>`;
+            btn.innerHTML = `<i class="fa-solid ${iconClass}"></i><span>${escapeHtml(shortLabel)}</span>`;
             btn.addEventListener('click', () => renderCategory(idx));
             railEl.appendChild(btn);
         });

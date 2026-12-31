@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_09.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_10.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -945,10 +945,9 @@ body.dnfl {
         text-align: left !important;
       }
 
-      .dnfl-mobile-search-box {
-        margin-bottom: 0.75rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid #e2e8f0;
+      .dnfl-mobile-search-item {
+        padding: 0.75rem 0 !important;
+        background-color: #ffffff !important;
 
         .dnfl-search-form {
           padding: 0 !important;

@@ -1131,7 +1131,7 @@ a.dnfl-btn-secondary:hover,
   }
 }
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_09.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_10.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -2003,26 +2003,25 @@ body.dnfl {
     padding: 0.75rem 1rem 2rem;
     text-align: left !important;
   }
-  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-box {
-    margin-bottom: 0.75rem;
-    padding-bottom: 0.75rem;
-    border-bottom: 1px solid #e2e8f0;
+  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-item {
+    padding: 0.75rem 0 !important;
+    background-color: #ffffff !important;
   }
-  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-box .dnfl-search-form {
+  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-item .dnfl-search-form {
     padding: 0 !important;
     display: flex !important;
     gap: 0.4rem;
     width: 100%;
   }
-  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-box .dnfl-search-form input[type=text] {
+  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-item .dnfl-search-form input[type=text] {
     flex: 1 1 auto !important;
     min-width: 0 !important;
     width: auto !important;
     display: block !important;
     position: static !important;
   }
-  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-box .dnfl-search-form button[type=submit],
-  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-box .dnfl-search-form input[type=submit] {
+  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-item .dnfl-search-form button[type=submit],
+  body.dnfl .myfantasyleague_menu .dnfl-mobile-search-item .dnfl-search-form input[type=submit] {
     flex-shrink: 0;
   }
   body.dnfl .myfantasyleague_menu .dnfl-mobile-panel-title {
