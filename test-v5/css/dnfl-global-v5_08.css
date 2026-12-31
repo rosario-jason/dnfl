@@ -1131,7 +1131,7 @@ a.dnfl-btn-secondary:hover,
   }
 }
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_07.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_08.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -1590,13 +1590,21 @@ body.dnfl .myfantasyleague_menu .dnfl-account-team-logo {
      object-fit: contain;
   display: block;
 }
+body.dnfl .myfantasyleague_menu .dnfl-account-top-group {
+  padding-bottom: 0.3rem;
+  margin-bottom: 0.3rem;
+  border-bottom: 1px solid #d4d4d8;
+}
+body.dnfl .myfantasyleague_menu .dnfl-account-top-group.no-divider {
+  padding-bottom: 0;
+  margin-bottom: 0.15rem;
+  border-bottom: none;
+}
 body.dnfl .myfantasyleague_menu .dnfl-account-header {
-  padding: 0.2rem 0.5rem 0.55rem;
+  padding: 0.2rem 0.6rem 0.35rem;
   font-size: 0.85rem;
   font-weight: 600;
   color: #18181b;
-  border-bottom: 1px solid #d4d4d8;
-  margin-bottom: 0.3rem;
 }
 body.dnfl .myfantasyleague_menu .dnfl-account-links {
   list-style: none !important;
@@ -1636,8 +1644,8 @@ body.dnfl .myfantasyleague_menu .dnfl-account-links li.dnfl-account-divider {
   border-top: 1px solid #d4d4d8 !important;
 }
 body.dnfl .myfantasyleague_menu .dnfl-account-links li.dnfl-account-commish a {
-  font-weight: 600 !important;
-  color: var(--dnfl-primary, #0577B1) !important;
+  font-weight: 400 !important;
+  color: #27272a !important;
 }
 body.dnfl .myfantasyleague_menu .dnfl-account-links li.dnfl-account-commish a:hover {
   background-color: var(--dnfl-primary, #0577B1) !important;

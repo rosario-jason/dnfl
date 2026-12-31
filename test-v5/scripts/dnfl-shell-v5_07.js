@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_06.js)
+   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_07.js)
    Duke Networking Fantasy League (DNFL)
    - Injects ESPN-matched left DNFL brand block & right utility icons
    - ESPN-style 2-column Account/Login dropdown (Welcome, Switch to Commissioner,
@@ -11,8 +11,8 @@
 (function (window, document) {
     'use strict';
 
-    if (window.DNFLShellLoaded_v5_06) return;
-    window.DNFLShellLoaded_v5_06 = true;
+    if (window.DNFLShellLoaded_v5_07) return;
+    window.DNFLShellLoaded_v5_07 = true;
 
     window.DNFL = window.DNFL || {};
 
@@ -43,7 +43,23 @@
         const year = window.current_year || window.year || yearMatch || new Date().getFullYear().toString();
 
         const params = new URLSearchParams(window.location.search || '');
-        const leagueId = params.get('L') || params.get('l') || window.league_id || window.mfl_league_id || '';
+        let leagueId = params.get('L') || params.get('l') || window.league_id || window.mfl_league_id || (window.DNFL && window.DNFL.leagueId) || '';
+
+        if (!leagueId) {
+            const homeIdx = pathParts.indexOf('home');
+            if (homeIdx !== -1 && pathParts[homeIdx + 1] && /^\d+$/.test(pathParts[homeIdx + 1])) {
+                leagueId = pathParts[homeIdx + 1];
+            }
+        }
+
+        if (!leagueId) {
+            const menuLink = document.querySelector('.myfantasyleague_menu a[href*="L="], .myfantasyleague_menu a[href*="/home/"]');
+            if (menuLink && menuLink.href) {
+                const qMatch = menuLink.href.match(/[?&]L=(\d+)/i);
+                const hMatch = menuLink.href.match(/\/home\/(\d+)/i);
+                leagueId = (qMatch && qMatch[1]) || (hMatch && hMatch[1]) || '';
+            }
+        }
 
         return { host, year, leagueId };
     }
@@ -84,11 +100,28 @@
 
         const isLoggedIn = Boolean(normFid || isCommish || logoutAnchor);
 
-        // Extract Become / Switch to Commissioner link if present
-        const commishAnchor = welcomeAnchors.find(a =>
-            /become\s*commissioner|switch\s*to\s*commissioner|commissioner|commish/i.test(a.textContent || '') ||
-            /FRANCHISE=0000|become_commish/i.test(a.href || '')
-        ) || null;
+        // Extract Become Commissioner / Become Owner link if present
+        const extraRoleAnchors = Array.from(document.querySelectorAll('.myfantasyleague_menu a[href*="BECOME"], .mm-myacct a[href*="BECOME"]'));
+        const allRoleAnchors = [...welcomeAnchors, ...extraRoleAnchors];
+
+        let roleSwitchLink = null;
+        if (isCommish) {
+            const ownerAnchor = allRoleAnchors.find(a =>
+                /become\s*owner|switch\s*to\s*owner/i.test(a.textContent || '') ||
+                (/BECOME/i.test(a.href || '') && !/FRANCHISE=0000|become_commish/i.test(a.href || ''))
+            ) || null;
+            if (ownerAnchor) {
+                roleSwitchLink = { text: 'Become Owner', href: ownerAnchor.href };
+            }
+        } else {
+            const commishAnchor = allRoleAnchors.find(a =>
+                /become\s*commish|become\s*commissioner|switch\s*to\s*commissioner|commissioner|commish/i.test(a.textContent || '') ||
+                /FRANCHISE=0000|become_commish|BECOME/i.test(a.href || '')
+            ) || null;
+            if (commishAnchor) {
+                roleSwitchLink = { text: commishAnchor.textContent.trim() || 'Become Commissioner', href: commishAnchor.href };
+            }
+        }
 
         // Extract Franchise Metadata from franchiseDatabase or DNFL.franchiseMap (prefer logo over icon)
         let franchiseName = '';
@@ -139,7 +172,7 @@
             ownerName,
             loginName,
             teamLogo,
-            commishLink: commishAnchor ? { text: commishAnchor.textContent.trim(), href: commishAnchor.href } : null,
+            commishLink: roleSwitchLink,
             loginHref,
             logoutHref
         };
@@ -186,18 +219,22 @@
         }
 
         const myFranchiseLinks = extractMyFranchiseLinks(menuEl);
-        let linksHtml = '';
+        const hasMiddleLinks = myFranchiseLinks.length > 0;
 
+        let switchHtml = '';
         if (session.commishLink) {
-            linksHtml += `
-                <li class="dnfl-account-commish">
-                    <a href="${escapeHtml(session.commishLink.href)}">
-                        <i class="fa-solid fa-gavel"></i> ${escapeHtml(session.commishLink.text || 'Switch to Commissioner')}
-                    </a>
-                </li>
+            switchHtml = `
+                <ul class="dnfl-account-links">
+                    <li class="dnfl-account-commish">
+                        <a href="${escapeHtml(session.commishLink.href)}">
+                            <i class="fa-solid fa-right-left"></i> ${escapeHtml(session.commishLink.text)}
+                        </a>
+                    </li>
+                </ul>
             `;
         }
 
+        let linksHtml = '';
         myFranchiseLinks.forEach(item => {
             linksHtml += `
                 <li>
@@ -225,7 +262,10 @@
         const html = `
             <div class="dnfl-account-grid">
                 <div class="dnfl-account-col-links">
-                    <div class="dnfl-account-header">Welcome ${escapeHtml(session.ownerName)}!</div>
+                    <div class="dnfl-account-top-group ${hasMiddleLinks ? '' : 'no-divider'}">
+                        <div class="dnfl-account-header">Welcome ${escapeHtml(session.ownerName)}!</div>
+                        ${switchHtml}
+                    </div>
                     <ul class="dnfl-account-links">
                         ${linksHtml}
                     </ul>
@@ -326,14 +366,32 @@
             const utilLi = document.createElement('li');
             utilLi.className = 'dnfl-nav-utilities';
 
-            // Search Popover
+            // Search Popover (ensure league ID hidden input is always included)
+            const { host, year, leagueId } = getLeagueContext();
             const existingSearchForm = menuEl.querySelector('li.player-search form');
-            const searchFormHtml = existingSearchForm
-                ? existingSearchForm.outerHTML
-                : `<form class="dnfl-search-form" action="${escapeHtml(getLeagueContext().host + '/' + getLeagueContext().year + '/player_search')}" method="get">
+            let searchFormHtml = '';
+            if (existingSearchForm) {
+                const clonedForm = existingSearchForm.cloneNode(true);
+                let lInput = clonedForm.querySelector('input[name="L"]');
+                if (leagueId && (!lInput || !lInput.value)) {
+                    if (!lInput) {
+                        lInput = document.createElement('input');
+                        lInput.type = 'hidden';
+                        lInput.name = 'L';
+                        clonedForm.insertBefore(lInput, clonedForm.firstChild);
+                    }
+                    lInput.value = leagueId;
+                }
+                searchFormHtml = clonedForm.outerHTML;
+            } else {
+                searchFormHtml = `
+                    <form class="dnfl-search-form" action="${escapeHtml(host + '/' + year + '/player_search')}" method="get">
+                        ${leagueId ? `<input type="hidden" name="L" value="${escapeHtml(leagueId)}" />` : ''}
                         <input type="text" name="NAME" placeholder="Search players..." aria-label="Search players" />
                         <button type="submit">Go</button>
-                   </form>`;
+                    </form>
+                `;
+            }
 
             const notifData = buildNotificationsContent();
             const accountData = buildAccountPopoverContent(menuEl);
