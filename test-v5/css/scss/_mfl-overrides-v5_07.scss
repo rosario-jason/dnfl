@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_06.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_07.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -167,7 +167,7 @@ body.dnfl {
         border-top: 1px solid #d4d4d8 !important;
         border-radius: 4px !important;
         box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22) !important;
-        padding: 0.4rem 0 !important;
+        padding: 0.4rem 0.35rem !important;
         margin: 0 !important;
         list-style: none !important;
         z-index: 1050 !important;
@@ -199,12 +199,14 @@ body.dnfl {
         width: 100%;
         background: transparent !important;
         background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
 
         a {
           display: flex !important;
           align-items: center !important;
           justify-content: space-between;
-          padding: 0.45rem 1rem !important;
+          padding: 0.45rem 0.75rem !important;
           line-height: 1.35 !important;
           color: #27272a !important;
           font-size: 0.85rem !important;
@@ -213,11 +215,13 @@ body.dnfl {
           text-decoration: none !important;
           background: transparent !important;
           border: none !important;
+          box-shadow: none !important;
+          border-radius: 4px !important;
           white-space: nowrap;
 
           &:hover {
-            background-color: #e4e4e7 !important;
-            color: var(--dnfl-primary, #0577B1) !important;
+            background-color: var(--dnfl-primary, #0577B1) !important;
+            color: #ffffff !important;
             text-decoration: none !important;
           }
         }
@@ -235,7 +239,7 @@ body.dnfl {
           border-top: 1px solid #d4d4d8 !important;
           border-radius: 4px !important;
           box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22) !important;
-          padding: 0.4rem 0 !important;
+          padding: 0.4rem 0.35rem !important;
           list-style: none !important;
         }
 
@@ -288,6 +292,10 @@ body.dnfl {
       position: absolute;
       top: 3px;
       right: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
       min-width: 16px;
       height: 16px;
       padding: 0 4px;
@@ -297,8 +305,7 @@ body.dnfl {
       font-size: 0.65rem;
       font-weight: 700;
       line-height: 1;
-      align-items: center;
-      justify-content: center;
+      text-align: center;
       box-shadow: 0 0 0 2px var(--dnfl-text-heading, #0f172a);
     }
 
@@ -382,6 +389,8 @@ body.dnfl {
         float: none !important;
         display: block !important;
         background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
         width: auto !important;
         cursor: default !important;
       }
@@ -391,6 +400,8 @@ body.dnfl {
         line-height: 1.35 !important;
         float: none !important;
         background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
       }
     }
 
@@ -448,7 +459,7 @@ body.dnfl {
     }
 
     .dnfl-account-col-team {
-      flex: 0 0 165px;
+      flex: 0 0 185px;
       display: flex;
     }
 
@@ -457,51 +468,20 @@ body.dnfl {
       background-color: #e4e4e7;
       border: 1px solid #d4d4d8;
       border-radius: 4px;
-      padding: 0.85rem 0.65rem;
+      padding: 0.5rem;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      text-align: center;
-      gap: 0.45rem;
+      overflow: hidden;
     }
 
     .dnfl-account-team-logo {
-      width: 60px;
-      height: 60px;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 240px;
       object-fit: contain;
-      border-radius: 6px;
-      background-color: #ffffff;
-      padding: 3px;
-      border: 1px solid #d4d4d8;
-    }
-
-    .dnfl-account-team-fallback {
-      width: 60px;
-      height: 60px;
-      border-radius: 6px;
-      background-color: var(--dnfl-primary, #0577B1);
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-    }
-
-    .dnfl-account-team-name {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #18181b;
-      line-height: 1.25;
-      word-break: break-word;
-    }
-
-    .dnfl-account-login-name {
-      font-size: 0.75rem;
-      font-weight: 400;
-      color: #52525b;
-      line-height: 1.2;
-      word-break: break-word;
+      display: block;
     }
 
     .dnfl-account-header {
@@ -521,22 +501,29 @@ body.dnfl {
       flex-direction: column;
       flex: 1 1 auto;
 
+      li {
+        border: none !important;
+        box-shadow: none !important;
+      }
+
       li a {
         display: flex !important;
         align-items: center;
         gap: 0.5rem;
-        padding: 0.38rem 0.5rem !important;
+        padding: 0.4rem 0.6rem !important;
         color: #27272a !important;
         font-size: 0.82rem !important;
         font-weight: 400 !important;
         text-decoration: none !important;
         text-transform: capitalize !important;
         line-height: 1.3 !important;
-        border-radius: 3px;
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 4px !important;
 
         &:hover {
-          background-color: #e4e4e7 !important;
-          color: var(--dnfl-primary, #0577B1) !important;
+          background-color: var(--dnfl-primary, #0577B1) !important;
+          color: #ffffff !important;
           text-decoration: none !important;
         }
       }
@@ -550,6 +537,11 @@ body.dnfl {
       li.dnfl-account-commish a {
         font-weight: 600 !important;
         color: var(--dnfl-primary, #0577B1) !important;
+
+        &:hover {
+          background-color: var(--dnfl-primary, #0577B1) !important;
+          color: #ffffff !important;
+        }
       }
     }
 
@@ -643,8 +635,12 @@ body.dnfl {
       }
 
       a.dnfl-notif-item:hover {
-        background-color: var(--dnfl-primary-ultra-light, #f0f9ff) !important;
-        color: var(--dnfl-primary, #0577B1) !important;
+        background-color: var(--dnfl-primary, #0577B1) !important;
+        color: #ffffff !important;
+
+        i {
+          color: #ffffff !important;
+        }
       }
     }
 

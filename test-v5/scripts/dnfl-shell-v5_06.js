@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_05.js)
+   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_06.js)
    Duke Networking Fantasy League (DNFL)
    - Injects ESPN-matched left DNFL brand block & right utility icons
    - ESPN-style 2-column Account/Login dropdown (Welcome, Switch to Commissioner,
@@ -11,8 +11,8 @@
 (function (window, document) {
     'use strict';
 
-    if (window.DNFLShellLoaded_v5_05) return;
-    window.DNFLShellLoaded_v5_05 = true;
+    if (window.DNFLShellLoaded_v5_06) return;
+    window.DNFLShellLoaded_v5_06 = true;
 
     window.DNFL = window.DNFL || {};
 
@@ -71,25 +71,26 @@
 
         const normFid = normFranchiseId(fid);
         const isCommish = String(fid).trim() === '0000';
-        const welcomeEl = document.getElementById('welcome');
+        const welcomeEl = document.querySelector('#welcome, .pageheader .welcome, .welcome') || (window.DNFL && window.DNFL._fetchedWelcomeEl) || null;
+        const welcomeAnchors = Array.from(document.querySelectorAll('#welcome a, .pageheader .welcome a, .welcome a'));
+        if (window.DNFL && window.DNFL._fetchedWelcomeEl) {
+            welcomeAnchors.push(...Array.from(window.DNFL._fetchedWelcomeEl.querySelectorAll('a')));
+        }
         const welcomeText = welcomeEl ? (welcomeEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
 
         // Check if user is logged in (franchise_id set, or welcome has a Logout link)
-        const logoutAnchor = welcomeEl
-            ? Array.from(welcomeEl.querySelectorAll('a')).find(a => /logout|log\s*out/i.test(a.textContent || '') || /logout/i.test(a.href || ''))
-            : null;
-        const loginAnchor = welcomeEl
-            ? Array.from(welcomeEl.querySelectorAll('a')).find(a => /login|log\s*in/i.test(a.textContent || '') || /\/login/i.test(a.href || ''))
-            : null;
+        const logoutAnchor = welcomeAnchors.find(a => /logout|log\s*out/i.test(a.textContent || '') || /logout/i.test(a.href || '')) || null;
+        const loginAnchor = welcomeAnchors.find(a => /login|log\s*in/i.test(a.textContent || '') || /\/login/i.test(a.href || '')) || null;
 
         const isLoggedIn = Boolean(normFid || isCommish || logoutAnchor);
 
-        // Extract Switch to Commissioner link if present
-        const commishAnchor = welcomeEl
-            ? Array.from(welcomeEl.querySelectorAll('a')).find(a => /commissioner|commish/i.test(a.textContent || ''))
-            : null;
+        // Extract Become / Switch to Commissioner link if present
+        const commishAnchor = welcomeAnchors.find(a =>
+            /become\s*commissioner|switch\s*to\s*commissioner|commissioner|commish/i.test(a.textContent || '') ||
+            /FRANCHISE=0000|become_commish/i.test(a.href || '')
+        ) || null;
 
-        // Extract Franchise Metadata from franchiseDatabase or DNFL.franchiseMap
+        // Extract Franchise Metadata from franchiseDatabase or DNFL.franchiseMap (prefer logo over icon)
         let franchiseName = '';
         let ownerName = '';
         let teamLogo = '';
@@ -100,7 +101,7 @@
 
             franchiseName = (dbEntry && dbEntry.name) || (mapEntry && mapEntry.name) || '';
             ownerName = (dbEntry && (dbEntry.owner_name || dbEntry.ownerName)) || (mapEntry && (mapEntry.owner_name || mapEntry.ownerName)) || '';
-            teamLogo = (dbEntry && (dbEntry.icon || dbEntry.logo)) || (mapEntry && (mapEntry.icon || mapEntry.logo)) || '';
+            teamLogo = (dbEntry && (dbEntry.logo || dbEntry.icon)) || (mapEntry && (mapEntry.logo || mapEntry.icon)) || '';
         }
 
         // Parse Owner / Login Name from #welcome text (e.g., "Welcome, Jason Rosario! (...)")
@@ -213,10 +214,13 @@
             </li>
         `;
 
-        const logoHtml = session.teamLogo
-            ? `<img src="${escapeHtml(session.teamLogo)}" alt="${escapeHtml(session.franchiseName)}" class="dnfl-account-team-logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-               <div class="dnfl-account-team-fallback" style="display:none;"><i class="fa-solid fa-shield-halved"></i></div>`
-            : `<div class="dnfl-account-team-fallback"><i class="fa-solid fa-shield-halved"></i></div>`;
+        const logoColHtml = session.teamLogo
+            ? `<div class="dnfl-account-col-team">
+                    <div class="dnfl-account-team-card">
+                        <img src="${escapeHtml(session.teamLogo)}" alt="${escapeHtml(session.franchiseName)}" class="dnfl-account-team-logo" onerror="this.closest('.dnfl-account-col-team').style.display='none';" />
+                    </div>
+                </div>`
+            : '';
 
         const html = `
             <div class="dnfl-account-grid">
@@ -226,13 +230,7 @@
                         ${linksHtml}
                     </ul>
                 </div>
-                <div class="dnfl-account-col-team">
-                    <div class="dnfl-account-team-card">
-                        ${logoHtml}
-                        <div class="dnfl-account-team-name">${escapeHtml(session.franchiseName)}</div>
-                        ${session.loginName ? `<div class="dnfl-account-login-name">${escapeHtml(session.loginName)}</div>` : ''}
-                    </div>
-                </div>
+                ${logoColHtml}
             </div>
         `;
 
@@ -510,12 +508,41 @@
         });
     }
 
+    function hydrateWelcomeModule(menuEl) {
+        if (window.DNFL._welcomeFetched) return;
+        const session = resolveSessionInfo();
+        if (session.commishLink) return;
+
+        const { host, year, leagueId } = getLeagueContext();
+        if (!leagueId || typeof window.fetch !== 'function') return;
+
+        window.DNFL._welcomeFetched = true;
+        fetch(`${host}/${year}/home/${encodeURIComponent(leagueId)}?MODULE=WELCOME`, { credentials: 'same-origin' })
+            .then(resp => resp.ok ? resp.text() : '')
+            .then(htmlText => {
+                if (!htmlText) return;
+                const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+                const fetchedWelcome = doc.querySelector('#welcome, .welcome');
+                if (!fetchedWelcome) return;
+
+                window.DNFL._fetchedWelcomeEl = fetchedWelcome;
+                const accountData = buildAccountPopoverContent(menuEl);
+                const pop = menuEl.querySelector('[data-dnfl-pop-panel="account"]');
+                if (pop) {
+                    pop.innerHTML = accountData.html;
+                    pop.classList.toggle('is-logged-out', !accountData.isLoggedIn);
+                }
+            })
+            .catch(() => {});
+    }
+
     function init() {
         const menuEl = document.querySelector('.myfantasyleague_menu');
         if (!menuEl) return;
 
         initDesktopShell(menuEl);
         initMobileShell(menuEl);
+        hydrateWelcomeModule(menuEl);
 
         if (!document.body.dataset.dnflShellBound) {
             document.addEventListener('click', () => closeAllPopovers(null));
