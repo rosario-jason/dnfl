@@ -6,7 +6,7 @@
 
 // 1. Core Framework Foundation
 @import 'variables';
-@import 'base';
+@import 'base-v5_01';
 @import 'mixins';
 @import 'utilities';
 @import 'badges';
@@ -24,4 +24,4 @@
 // @import 'modules/bracket-v1';
 
 // 3. Native MFL UI Overrides
-@import 'mfl-overrides';
+@import 'mfl-overrides-v5_01';

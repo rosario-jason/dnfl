@@ -1,0 +1,92 @@
+/* ==========================================================================
+   DNFL Base Stylesheet (_base.scss)
+   Overrides MFL base typography, colors, links, and outer page shell.
+   Scoped under body.dnfl so all rules take precedence cleanly.
+   ========================================================================== */
+
+body.dnfl {
+  background-color: var(--dnfl-bg-subhead, #f1f5f9) !important;
+  color: var(--dnfl-text-main, #121212) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif !important;
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  /* Links */
+  a,
+  a:link,
+  a:visited {
+    color: var(--dnfl-primary, #0577B1);
+    text-decoration: none;
+    transition: color var(--dnfl-transition-fast, 0.15s ease);
+  }
+
+  a:hover,
+  a:active,
+  a:focus-visible {
+    color: var(--dnfl-primary-hover, #045e8c);
+    text-decoration: underline;
+  }
+
+  /* Headings (Override MFL's centered Roboto Condensed headings) */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: inherit !important;
+    color: var(--dnfl-text-heading, #0f172a) !important;
+    font-weight: 700 !important;
+    text-align: left;
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    line-height: 1.25;
+  }
+
+  h1 { font-size: 1.75rem !important; }
+  h2 { font-size: 1.4rem !important; }
+  h3 { font-size: 1.15rem !important; }
+  h4 { font-size: 1rem !important; }
+
+  /* Centered Main Content Shell */
+  #body_content,
+  .pagebody {
+    max-width: 1320px;
+    margin: 0 auto !important;
+    padding: 1rem !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Transparent Native MFL Module Wrappers */
+  #reports,
+  .homepagemodule,
+  .homepagemessage {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Mobile Spacing Adjustments */
+  @media (max-width: 768px) {
+    #body_content,
+    .pagebody {
+      padding: 0.5rem !important;
+    }
+
+    h1 { font-size: 1.4rem !important; }
+    h2 { font-size: 1.2rem !important; }
+    h3 { font-size: 1.05rem !important; }
+  }
+}
