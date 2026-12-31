@@ -1131,13 +1131,13 @@ a.dnfl-btn-secondary:hover,
   }
 }
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v2.scss)
    ESPN-inspired sticky navbar (Desktop & 2-level Mobile Drawer),
-   hidden MFL header/tabs, card-styled .report tables, and mobile forms.
+   hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
 body.dnfl {
   /* ------------------------------------------------------------------------
-     1. Hide Legacy MFL Header, Tabs, Brand Logo & Inline Search
+     1. Hide Legacy MFL Header, Tabs, Brand Logo, Inline Search & Reminders
      ------------------------------------------------------------------------ */
 }
 body.dnfl .pageheader,
@@ -1145,7 +1145,9 @@ body.dnfl .brandlogo,
 body.dnfl .myfantasyleague_tabmenu,
 body.dnfl #homepagetabs,
 body.dnfl .myfantasyleague_menu li.mfl-icon,
-body.dnfl .myfantasyleague_menu li.player-search {
+body.dnfl .myfantasyleague_menu li.player-search,
+body.dnfl #league_reminders,
+body.dnfl #body_home .homepagemessage {
   display: none !important;
 }
 body.dnfl {
@@ -1352,15 +1354,32 @@ body.dnfl .myfantasyleague_menu .dnfl-util-btn:hover, body.dnfl .myfantasyleague
   background-color: rgba(255, 255, 255, 0.12);
   color: #ffffff !important;
 }
+body.dnfl .myfantasyleague_menu .dnfl-notif-badge {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background-color: #dc2626;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 0 2px var(--dnfl-text-heading, #0f172a);
+}
 body.dnfl .myfantasyleague_menu {
-  /* Utility Popovers (Player Search & User Account) */
+  /* Utility Popovers (Player Search, Notifications, User Account) */
 }
 body.dnfl .myfantasyleague_menu .dnfl-util-popover {
   display: none;
   position: absolute;
   top: calc(100% + 4px);
   right: 0;
-  min-width: 240px;
+  min-width: 250px;
   background-color: var(--dnfl-bg-card, #ffffff);
   border: 1px solid var(--dnfl-border-subtle, #e2e8f0);
   border-top: 3px solid var(--dnfl-primary, #0577B1);
@@ -1372,12 +1391,19 @@ body.dnfl .myfantasyleague_menu .dnfl-util-popover {
 body.dnfl .myfantasyleague_menu .dnfl-util-popover.is-open {
   display: block;
 }
+body.dnfl .myfantasyleague_menu .dnfl-util-popover.dnfl-notif-popover {
+  width: 320px;
+  max-width: calc(100vw - 1.5rem);
+}
 body.dnfl .myfantasyleague_menu .dnfl-search-form {
   display: flex;
   gap: 0.4rem;
   padding: 0.5rem 0.75rem;
+  /* Override MFL base CSS (.myfantasyleague_menu input { display: none; position: absolute; }) */
 }
 body.dnfl .myfantasyleague_menu .dnfl-search-form input[type=text] {
+  display: block !important;
+  position: static !important;
   flex: 1;
   min-width: 150px;
   padding: 0.4rem 0.6rem;
@@ -1385,6 +1411,10 @@ body.dnfl .myfantasyleague_menu .dnfl-search-form input[type=text] {
   border-radius: var(--dnfl-radius-sm, 4px);
   font-size: 0.875rem;
   color: var(--dnfl-text-main, #121212);
+  background-color: #ffffff;
+}
+body.dnfl .myfantasyleague_menu .dnfl-search-form input[type=hidden] {
+  display: none !important;
 }
 body.dnfl .myfantasyleague_menu .dnfl-search-form button[type=submit] {
   padding: 0.4rem 0.75rem;
@@ -1425,6 +1455,60 @@ body.dnfl .myfantasyleague_menu .dnfl-account-links li a {
   text-decoration: none !important;
 }
 body.dnfl .myfantasyleague_menu .dnfl-account-links li a:hover {
+  background-color: var(--dnfl-primary-ultra-light, #f0f9ff) !important;
+  color: var(--dnfl-primary, #0577B1) !important;
+}
+body.dnfl .myfantasyleague_menu {
+  /* Notifications Dropdown Body */
+}
+body.dnfl .myfantasyleague_menu .dnfl-notif-body {
+  max-height: 360px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+body.dnfl .myfantasyleague_menu .dnfl-notif-empty {
+  padding: 1rem 0.9rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--dnfl-text-muted, #555555);
+}
+body.dnfl .myfantasyleague_menu .dnfl-notif-section-title {
+  padding: 0.45rem 0.9rem 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--dnfl-primary, #0577B1);
+}
+body.dnfl .myfantasyleague_menu .dnfl-notif-list {
+  list-style: none !important;
+  margin: 0 0 0.25rem !important;
+  padding: 0 !important;
+  display: block !important;
+}
+body.dnfl .myfantasyleague_menu .dnfl-notif-list li {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.dnfl .myfantasyleague_menu .dnfl-notif-list .dnfl-notif-item {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.5rem 0.9rem !important;
+  color: var(--dnfl-text-heading, #0f172a) !important;
+  font-size: 0.825rem !important;
+  line-height: 1.35;
+  font-weight: 500;
+  text-decoration: none !important;
+  white-space: normal !important;
+  border-bottom: 1px solid #f1f5f9;
+}
+body.dnfl .myfantasyleague_menu .dnfl-notif-list .dnfl-notif-item i {
+  margin-top: 0.15rem;
+  color: var(--dnfl-primary, #0577B1);
+  flex-shrink: 0;
+}
+body.dnfl .myfantasyleague_menu .dnfl-notif-list a.dnfl-notif-item:hover {
   background-color: var(--dnfl-primary-ultra-light, #f0f9ff) !important;
   color: var(--dnfl-primary, #0577B1) !important;
 }

@@ -1,19 +1,21 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v2.scss)
    ESPN-inspired sticky navbar (Desktop & 2-level Mobile Drawer),
-   hidden MFL header/tabs, card-styled .report tables, and mobile forms.
+   hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
 
 body.dnfl {
   /* ------------------------------------------------------------------------
-     1. Hide Legacy MFL Header, Tabs, Brand Logo & Inline Search
+     1. Hide Legacy MFL Header, Tabs, Brand Logo, Inline Search & Reminders
      ------------------------------------------------------------------------ */
   .pageheader,
   .brandlogo,
   .myfantasyleague_tabmenu,
   #homepagetabs,
   .myfantasyleague_menu li.mfl-icon,
-  .myfantasyleague_menu li.player-search {
+  .myfantasyleague_menu li.player-search,
+  #league_reminders,
+  #body_home .homepagemessage {
     display: none !important;
   }
 
@@ -227,13 +229,31 @@ body.dnfl {
       }
     }
 
-    /* Utility Popovers (Player Search & User Account) */
+    .dnfl-notif-badge {
+      position: absolute;
+      top: 3px;
+      right: 2px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background-color: #dc2626;
+      color: #ffffff;
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 2px var(--dnfl-text-heading, #0f172a);
+    }
+
+    /* Utility Popovers (Player Search, Notifications, User Account) */
     .dnfl-util-popover {
       display: none;
       position: absolute;
       top: calc(100% + 4px);
       right: 0;
-      min-width: 240px;
+      min-width: 250px;
       background-color: var(--dnfl-bg-card, #ffffff);
       border: 1px solid var(--dnfl-border-subtle, #e2e8f0);
       border-top: 3px solid var(--dnfl-primary, #0577B1);
@@ -245,6 +265,11 @@ body.dnfl {
       &.is-open {
         display: block;
       }
+
+      &.dnfl-notif-popover {
+        width: 320px;
+        max-width: calc(100vw - 1.5rem);
+      }
     }
 
     .dnfl-search-form {
@@ -252,7 +277,10 @@ body.dnfl {
       gap: 0.4rem;
       padding: 0.5rem 0.75rem;
 
+      /* Override MFL base CSS (.myfantasyleague_menu input { display: none; position: absolute; }) */
       input[type="text"] {
+        display: block !important;
+        position: static !important;
         flex: 1;
         min-width: 150px;
         padding: 0.4rem 0.6rem;
@@ -260,6 +288,11 @@ body.dnfl {
         border-radius: var(--dnfl-radius-sm, 4px);
         font-size: 0.875rem;
         color: var(--dnfl-text-main, #121212);
+        background-color: #ffffff;
+      }
+
+      input[type="hidden"] {
+        display: none !important;
       }
 
       button[type="submit"] {
@@ -308,6 +341,66 @@ body.dnfl {
           background-color: var(--dnfl-primary-ultra-light, #f0f9ff) !important;
           color: var(--dnfl-primary, #0577B1) !important;
         }
+      }
+    }
+
+    /* Notifications Dropdown Body */
+    .dnfl-notif-body {
+      max-height: 360px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .dnfl-notif-empty {
+      padding: 1rem 0.9rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--dnfl-text-muted, #555555);
+    }
+
+    .dnfl-notif-section-title {
+      padding: 0.45rem 0.9rem 0.2rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--dnfl-primary, #0577B1);
+    }
+
+    .dnfl-notif-list {
+      list-style: none !important;
+      margin: 0 0 0.25rem !important;
+      padding: 0 !important;
+      display: block !important;
+
+      li {
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .dnfl-notif-item {
+        display: flex !important;
+        align-items: flex-start;
+        gap: 0.55rem;
+        padding: 0.5rem 0.9rem !important;
+        color: var(--dnfl-text-heading, #0f172a) !important;
+        font-size: 0.825rem !important;
+        line-height: 1.35;
+        font-weight: 500;
+        text-decoration: none !important;
+        white-space: normal !important;
+        border-bottom: 1px solid #f1f5f9;
+
+        i {
+          margin-top: 0.15rem;
+          color: var(--dnfl-primary, #0577B1);
+          flex-shrink: 0;
+        }
+      }
+
+      a.dnfl-notif-item:hover {
+        background-color: var(--dnfl-primary-ultra-light, #f0f9ff) !important;
+        color: var(--dnfl-primary, #0577B1) !important;
       }
     }
 

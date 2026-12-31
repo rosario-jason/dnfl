@@ -1,12 +1,12 @@
 /* ==========================================================================
-   DNFL Master MFL Shell & Navigation Enhancements (dnfl-shell-v5_01.js)
+   DNFL Master MFL Shell & Navigation Enhancements (dnfl-shell-v5_02.js)
    Duke Networking Fantasy League (DNFL)
    ========================================================================== */
 
 (function (window, document) {
     'use strict';
 
-    const SHELL_VERSION = '5.0.1';
+    const SHELL_VERSION = '5.0.2';
     const tag = `[DNFL Shell v${SHELL_VERSION}]`;
 
     // =========================================================================
@@ -112,7 +112,7 @@
     }
 
     // =========================================================================
-    // 4. User Welcome / Account Links Loader
+    // 4. User Welcome / Account Links Loader (Fixes Issue 1: Logout / Switch Role)
     // =========================================================================
     function renderAccountLinks(listEl, headerEl, links, greetingText) {
         if (!listEl) return;
@@ -139,19 +139,79 @@
             const a = document.createElement('a');
             a.href = item.href;
             if (item.target) a.target = item.target;
-            a.innerHTML = `<i class="fa-solid fa-angle-right" aria-hidden="true"></i><span></span>`;
+            a.innerHTML = '<i class="fa-solid fa-angle-right" aria-hidden="true"></i><span></span>';
             a.querySelector('span').textContent = item.label;
             li.appendChild(a);
             listEl.appendChild(li);
         });
     }
 
+    function extractLinksFromWelcomeTable(rootDoc) {
+        return Array.from(rootDoc.querySelectorAll('#welcome td a'))
+            .map((a) => ({
+                href: a.getAttribute('href') || '#',
+                label: (a.textContent || '').trim(),
+                target: a.getAttribute('target') || ''
+            }))
+            .filter((l) => l.label);
+    }
+
     async function populateAccountMenus(accountContainers) {
         if (!accountContainers || accountContainers.length === 0) return;
 
-        // 1. Check existing .pageheader .welcome DOM first
+        // Determine user greeting from .pageheader .welcome (e.g. "JROSARIO: COMMISSIONER")
         const domWelcome = document.querySelector('.pageheader .welcome');
-        const domLinks = domWelcome
+        let greeting = 'Account & Settings';
+        if (domWelcome) {
+            const boldEl = domWelcome.querySelector('b, strong, a');
+            if (boldEl && boldEl.textContent.trim()) {
+                greeting = boldEl.textContent.trim();
+            }
+        }
+
+        // 1. Check if #welcome module is already in the DOM
+        const domWelcomeLinks = extractLinksFromWelcomeTable(document);
+        if (domWelcomeLinks.length > 0) {
+            const domWelcomeBold = document.querySelector('#welcome td b, #welcome td strong');
+            if (domWelcomeBold && domWelcomeBold.textContent.trim()) {
+                greeting = domWelcomeBold.textContent.trim();
+            }
+            accountContainers.forEach(({ listEl, headerEl }) => {
+                renderAccountLinks(listEl, headerEl, domWelcomeLinks, greeting);
+            });
+            return;
+        }
+
+        // 2. Fetch ?MODULE=WELCOME (where MFL places Logout, Switch to Owner, etc.)
+        const ctx = getMflContext();
+        if (ctx.leagueId) {
+            try {
+                const resp = await fetch(`${ctx.baseUrl}/${ctx.year}/home/${ctx.leagueId}?MODULE=WELCOME`, {
+                    credentials: 'same-origin'
+                });
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+                const html = await resp.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const fetchedLinks = extractLinksFromWelcomeTable(doc);
+
+                const fetchedBold = doc.querySelector('#welcome td b, #welcome td strong');
+                if (fetchedBold && fetchedBold.textContent.trim()) {
+                    greeting = fetchedBold.textContent.trim();
+                }
+
+                if (fetchedLinks.length > 0) {
+                    accountContainers.forEach(({ listEl, headerEl }) => {
+                        renderAccountLinks(listEl, headerEl, fetchedLinks, greeting);
+                    });
+                    return;
+                }
+            } catch (err) {
+                console.warn(`${tag} Could not load ?MODULE=WELCOME links:`, err);
+            }
+        }
+
+        // 3. Final fallback to any links found in .pageheader .welcome
+        const fallbackLinks = domWelcome
             ? Array.from(domWelcome.querySelectorAll('a')).map((a) => ({
                 href: a.getAttribute('href') || '#',
                 label: (a.textContent || '').trim(),
@@ -159,74 +219,213 @@
             })).filter((l) => l.label)
             : [];
 
-        let greeting = 'Account & Settings';
-        if (domWelcome) {
-            const boldEl = domWelcome.querySelector('b, strong');
-            if (boldEl && boldEl.textContent.trim()) {
-                greeting = boldEl.textContent.trim();
+        accountContainers.forEach(({ listEl, headerEl }) => {
+            renderAccountLinks(listEl, headerEl, fallbackLinks, greeting);
+        });
+    }
+
+    // =========================================================================
+    // 5. Notifications, League Reminders & Homepage Messages Loader (Issue 3)
+    // =========================================================================
+    function extractCleanTextAndLinks(containerEl) {
+        const items = [];
+        if (!containerEl) return items;
+
+        const rows = Array.from(containerEl.querySelectorAll('tr'));
+        const contentRows = rows.length > 0 ? rows : [containerEl];
+
+        contentRows.forEach((row) => {
+            // Skip pure header rows (only <th>)
+            if (row.tagName === 'TR' && row.querySelectorAll('td').length === 0) return;
+
+            const cell = row.tagName === 'TR' ? (row.querySelector('td') || row) : row;
+            const text = (cell.textContent || '').replace(/\s+/g, ' ').trim();
+            if (!text) return;
+
+            const linkEl = cell.querySelector('a[href]');
+            items.push({
+                text,
+                href: linkEl ? linkEl.getAttribute('href') : '',
+                target: linkEl ? (linkEl.getAttribute('target') || '') : ''
+            });
+        });
+
+        return items;
+    }
+
+    function renderNotifications(notifContainers, payload) {
+        const totalCount =
+            payload.alerts.length +
+            payload.reminders.length +
+            payload.messages.length;
+
+        notifContainers.forEach(({ btnEl, badgeEl, bodyEl }) => {
+            if (badgeEl) {
+                if (totalCount > 0) {
+                    badgeEl.textContent = totalCount > 99 ? '99+' : String(totalCount);
+                    badgeEl.style.display = 'inline-flex';
+                } else {
+                    badgeEl.textContent = '';
+                    badgeEl.style.display = 'none';
+                }
             }
+
+            if (btnEl) {
+                btnEl.classList.toggle('has-notifications', totalCount > 0);
+            }
+
+            if (!bodyEl) return;
+            bodyEl.innerHTML = '';
+
+            if (totalCount === 0) {
+                const empty = document.createElement('div');
+                empty.className = 'dnfl-notif-empty';
+                empty.textContent = 'No active notifications';
+                bodyEl.appendChild(empty);
+                return;
+            }
+
+            function appendSection(title, items, iconClass) {
+                if (!items || items.length === 0) return;
+                const secTitle = document.createElement('div');
+                secTitle.className = 'dnfl-notif-section-title';
+                secTitle.textContent = title;
+                bodyEl.appendChild(secTitle);
+
+                const ul = document.createElement('ul');
+                ul.className = 'dnfl-notif-list';
+
+                items.forEach((item) => {
+                    const li = document.createElement('li');
+                    const el = item.href ? document.createElement('a') : document.createElement('div');
+                    el.className = 'dnfl-notif-item';
+                    if (item.href) {
+                        el.href = item.href;
+                        if (item.target) el.target = item.target;
+                    }
+                    el.innerHTML = `<i class="fa-solid ${iconClass}" aria-hidden="true"></i><span></span>`;
+                    el.querySelector('span').textContent = item.text;
+                    li.appendChild(el);
+                    ul.appendChild(li);
+                });
+
+                bodyEl.appendChild(ul);
+            }
+
+            appendSection('Alerts', payload.alerts, 'fa-circle-exclamation');
+            appendSection('League Reminders', payload.reminders, 'fa-calendar-check');
+            appendSection('League Notices', payload.messages, 'fa-bullhorn');
+        });
+    }
+
+    async function populateNotifications(notifContainers, ctx) {
+        if (!notifContainers || notifContainers.length === 0) return;
+
+        const alerts = [];
+        const attrs = window.leagueAttributes || {};
+
+        if (Number(attrs.NewPrivateMessages) > 0) {
+            alerts.push({
+                text: `${attrs.NewPrivateMessages} New Private Message(s)`,
+                href: `${ctx.baseUrl}/${ctx.year}/mb/message_list.pl?bid=${ctx.year}${ctx.leagueId}`
+            });
+        }
+        if (Number(attrs.PollsToVoteIn) > 0) {
+            alerts.push({
+                text: `${attrs.PollsToVoteIn} Poll(s) Requiring Your Vote`,
+                href: `${ctx.baseUrl}/${ctx.year}/options?L=${ctx.leagueId}&O=69`
+            });
+        }
+        if (Number(attrs.PendingTradesToMe) > 0) {
+            alerts.push({
+                text: `${attrs.PendingTradesToMe} Trade Offer(s) Received`,
+                href: `${ctx.baseUrl}/${ctx.year}/options?L=${ctx.leagueId}&O=05`
+            });
+        }
+        if (Number(attrs.PendingTradesForCommish) > 0) {
+            alerts.push({
+                text: `${attrs.PendingTradesForCommish} Pending Trade(s) to Approve`,
+                href: `${ctx.baseUrl}/${ctx.year}/csetup?L=${ctx.leagueId}&C=REVTRAD`
+            });
+        }
+        if (Number(attrs.PendingTradesAwaitingCommishApproval) > 0) {
+            alerts.push({
+                text: `${attrs.PendingTradesAwaitingCommishApproval} Trade(s) Awaiting Commish Approval`,
+                href: `${ctx.baseUrl}/${ctx.year}/options?L=${ctx.leagueId}&O=05`
+            });
+        }
+        if (document.querySelector('#message_board_check .timestamp .warning')) {
+            alerts.push({
+                text: 'New Message Board Post',
+                href: `${ctx.baseUrl}/${ctx.year}/options?L=${ctx.leagueId}&O=28`
+            });
         }
 
-        if (domLinks.length > 0) {
-            accountContainers.forEach(({ listEl, headerEl }) => {
-                renderAccountLinks(listEl, headerEl, domLinks, greeting);
+        // Gather League Reminders (#league_reminders) & Homepage Notices (.homepagemessage)
+        let reminders = [];
+        let messages = [];
+
+        const domReminder = document.querySelector('#league_reminders');
+        const domMessages = Array.from(document.querySelectorAll('#body_home .homepagemessage:not(#league_reminders)'));
+
+        if (domReminder || domMessages.length > 0) {
+            if (domReminder) {
+                reminders = extractCleanTextAndLinks(domReminder);
+            }
+            domMessages.forEach((msgEl) => {
+                messages = messages.concat(extractCleanTextAndLinks(msgEl));
             });
+            renderNotifications(notifContainers, { alerts, reminders, messages });
             return;
         }
 
-        // 2. Fallback: fetch ?MODULE=WELCOME
-        const ctx = getMflContext();
-        if (!ctx.leagueId) {
-            accountContainers.forEach(({ listEl, headerEl }) => {
-                renderAccountLinks(listEl, headerEl, [], greeting);
-            });
-            return;
-        }
+        // Render alerts immediately while fetching homepage reminders/notices if on a subpage
+        renderNotifications(notifContainers, { alerts, reminders, messages });
+
+        if (!ctx.leagueId) return;
 
         try {
-            const resp = await fetch(`${ctx.baseUrl}/${ctx.year}/home/${ctx.leagueId}?MODULE=WELCOME`, {
+            const resp = await fetch(`${ctx.baseUrl}/${ctx.year}/home/${ctx.leagueId}`, {
                 credentials: 'same-origin'
             });
             if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
             const html = await resp.text();
             const doc = new DOMParser().parseFromString(html, 'text/html');
-            const fetchedLinks = Array.from(doc.querySelectorAll('#welcome td a')).map((a) => ({
-                href: a.getAttribute('href') || '#',
-                label: (a.textContent || '').trim(),
-                target: a.getAttribute('target') || ''
-            })).filter((l) => l.label);
 
-            const fetchedBold = doc.querySelector('#welcome td b, #welcome td strong');
-            if (fetchedBold && fetchedBold.textContent.trim()) {
-                greeting = fetchedBold.textContent.trim();
+            const fetchedReminder = doc.querySelector('#league_reminders');
+            if (fetchedReminder) {
+                reminders = extractCleanTextAndLinks(fetchedReminder);
             }
 
-            accountContainers.forEach(({ listEl, headerEl }) => {
-                renderAccountLinks(listEl, headerEl, fetchedLinks, greeting);
+            doc.querySelectorAll('.homepagemessage:not(#league_reminders)').forEach((msgEl) => {
+                messages = messages.concat(extractCleanTextAndLinks(msgEl));
             });
+
+            renderNotifications(notifContainers, { alerts, reminders, messages });
         } catch (err) {
-            console.warn(`${tag} Could not load ?MODULE=WELCOME links:`, err);
-            accountContainers.forEach(({ listEl, headerEl }) => {
-                renderAccountLinks(listEl, headerEl, [], greeting);
-            });
+            console.warn(`${tag} Could not fetch homepage reminders/notices:`, err);
         }
     }
 
     // =========================================================================
-    // 5. Utility Popover Builder (Shared by Desktop & Mobile)
+    // 6. Utility Popover Builder (Shared by Desktop & Mobile)
     // =========================================================================
     function buildUtilityControls(ctx) {
-        // Player Search Control
+        // 1. Player Search Control (Fixes Issue 2: Header + Visible Input)
         const searchBtn = document.createElement('button');
         searchBtn.type = 'button';
         searchBtn.className = 'dnfl-util-btn';
-        searchBtn.title = 'Search Players';
-        searchBtn.setAttribute('aria-label', 'Search Players');
+        searchBtn.title = 'Player Search';
+        searchBtn.setAttribute('aria-label', 'Player Search');
         searchBtn.setAttribute('aria-expanded', 'false');
         searchBtn.innerHTML = '<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>';
 
         const searchPopover = document.createElement('div');
         searchPopover.className = 'dnfl-util-popover';
+
+        const searchHeader = document.createElement('div');
+        searchHeader.className = 'dnfl-account-header';
+        searchHeader.textContent = 'Player Search';
 
         const searchForm = document.createElement('form');
         searchForm.className = 'dnfl-search-form';
@@ -244,7 +443,7 @@
         const searchInput = document.createElement('input');
         searchInput.type = 'text';
         searchInput.name = 'NAME';
-        searchInput.placeholder = 'Search players...';
+        searchInput.placeholder = 'Enter player name...';
         searchInput.setAttribute('aria-label', 'Player name');
 
         const searchSubmit = document.createElement('button');
@@ -253,11 +452,37 @@
 
         searchForm.appendChild(searchInput);
         searchForm.appendChild(searchSubmit);
+        searchPopover.appendChild(searchHeader);
         searchPopover.appendChild(searchForm);
 
         bindPopoverToggle(searchBtn, searchPopover);
 
-        // User Account / Settings Control
+        // 2. Notifications Control (Fixes Issue 3: Bell Icon + Reminders/Notices)
+        const notifBtn = document.createElement('button');
+        notifBtn.type = 'button';
+        notifBtn.className = 'dnfl-util-btn dnfl-notif-btn';
+        notifBtn.title = 'Notifications';
+        notifBtn.setAttribute('aria-label', 'Notifications');
+        notifBtn.setAttribute('aria-expanded', 'false');
+        notifBtn.innerHTML = '<i class="fa-solid fa-bell" aria-hidden="true"></i><span class="dnfl-notif-badge" style="display:none"></span>';
+        const notifBadge = notifBtn.querySelector('.dnfl-notif-badge');
+
+        const notifPopover = document.createElement('div');
+        notifPopover.className = 'dnfl-util-popover dnfl-notif-popover';
+
+        const notifHeader = document.createElement('div');
+        notifHeader.className = 'dnfl-account-header';
+        notifHeader.textContent = 'Notifications';
+
+        const notifBody = document.createElement('div');
+        notifBody.className = 'dnfl-notif-body';
+
+        notifPopover.appendChild(notifHeader);
+        notifPopover.appendChild(notifBody);
+
+        bindPopoverToggle(notifBtn, notifPopover);
+
+        // 3. User Account / Settings Control
         const accountBtn = document.createElement('button');
         accountBtn.type = 'button';
         accountBtn.className = 'dnfl-util-btn';
@@ -284,6 +509,10 @@
         return {
             searchBtn,
             searchPopover,
+            notifBtn,
+            notifBadge,
+            notifPopover,
+            notifBody,
             accountBtn,
             accountPopover,
             accountHeader,
@@ -292,12 +521,11 @@
     }
 
     // =========================================================================
-    // 6. 2-Level Mobile Split Drawer Builder
+    // 7. 2-Level Mobile Split Drawer Builder
     // =========================================================================
-    function buildMobileShell(menuEl, desktopList, ctx, accountContainers) {
+    function buildMobileShell(menuEl, desktopList, ctx, accountContainers, notifContainers) {
         if (menuEl.querySelector('.dnfl-mobile-bar')) return;
 
-        // Mobile Top Bar
         const mobileBar = document.createElement('div');
         mobileBar.className = 'dnfl-mobile-bar';
 
@@ -325,6 +553,8 @@
         const mobileUtils = buildUtilityControls(ctx);
         mobileRight.appendChild(mobileUtils.searchBtn);
         mobileRight.appendChild(mobileUtils.searchPopover);
+        mobileRight.appendChild(mobileUtils.notifBtn);
+        mobileRight.appendChild(mobileUtils.notifPopover);
         mobileRight.appendChild(mobileUtils.accountBtn);
         mobileRight.appendChild(mobileUtils.accountPopover);
 
@@ -333,10 +563,15 @@
             headerEl: mobileUtils.accountHeader
         });
 
+        notifContainers.push({
+            btnEl: mobileUtils.notifBtn,
+            badgeEl: mobileUtils.notifBadge,
+            bodyEl: mobileUtils.notifBody
+        });
+
         mobileBar.appendChild(mobileLeft);
         mobileBar.appendChild(mobileRight);
 
-        // 2-Level Split Drawer
         const drawer = document.createElement('div');
         drawer.className = 'dnfl-mobile-drawer';
         drawer.setAttribute('aria-hidden', 'true');
@@ -358,7 +593,6 @@
         drawer.appendChild(rail);
         drawer.appendChild(panel);
 
-        // Extract Top-Level Categories from MFL Menu
         const topItems = Array.from(desktopList.children).filter(
             (li) => li.tagName === 'LI'
                 && !li.classList.contains('dnfl-nav-brand')
@@ -442,7 +676,6 @@
             rail.appendChild(railBtn);
         });
 
-        // Drawer Toggle Handler
         toggleBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -462,7 +695,7 @@
     }
 
     // =========================================================================
-    // 7. Responsive Table Wrapper Helper
+    // 8. Responsive Table Wrapper Helper
     // =========================================================================
     function wrapReportTables() {
         const selector = 'table.report:not(.dnfl-table):not(#welcome):not(.toggle_login_content)';
@@ -476,7 +709,7 @@
     }
 
     // =========================================================================
-    // 8. Master Shell Initialization
+    // 9. Master Shell Initialization
     // =========================================================================
     function initMflShell(menuEl) {
         if (!menuEl || menuEl.dataset.dnflShellInit === 'true') return;
@@ -487,8 +720,8 @@
 
         const ctx = getMflContext();
         const accountContainers = [];
+        const notifContainers = [];
 
-        // Ensure body has dnfl scope class
         if (document.body) {
             document.body.classList.add('dnfl');
         }
@@ -512,6 +745,8 @@
             const desktopUtils = buildUtilityControls(ctx);
             utilLi.appendChild(desktopUtils.searchBtn);
             utilLi.appendChild(desktopUtils.searchPopover);
+            utilLi.appendChild(desktopUtils.notifBtn);
+            utilLi.appendChild(desktopUtils.notifPopover);
             utilLi.appendChild(desktopUtils.accountBtn);
             utilLi.appendChild(desktopUtils.accountPopover);
 
@@ -520,14 +755,21 @@
                 headerEl: desktopUtils.accountHeader
             });
 
+            notifContainers.push({
+                btnEl: desktopUtils.notifBtn,
+                badgeEl: desktopUtils.notifBadge,
+                bodyEl: desktopUtils.notifBody
+            });
+
             desktopList.appendChild(utilLi);
         }
 
         // 3. Build Mobile Header Bar & 2-Level Split Drawer
-        buildMobileShell(menuEl, desktopList, ctx, accountContainers);
+        buildMobileShell(menuEl, desktopList, ctx, accountContainers, notifContainers);
 
-        // 4. Populate Account / Welcome Links
+        // 4. Populate Account / Welcome Links & Notifications
         populateAccountMenus(accountContainers);
+        populateNotifications(notifContainers, ctx);
 
         // 5. Wrap Standard MFL Report Tables
         wrapReportTables();
@@ -549,7 +791,7 @@
     }
 
     // =========================================================================
-    // 9. Bootstrap Execution
+    // 10. Bootstrap Execution
     // =========================================================================
     function start() {
         wrapReportTables();
