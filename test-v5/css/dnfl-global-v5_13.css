@@ -1131,7 +1131,7 @@ a.dnfl-btn-secondary:hover,
   }
 }
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_12.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_13.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -2147,6 +2147,13 @@ body.dnfl .homepagemessage {
   padding: 1rem !important;
   margin: 0 auto 1rem !important;
 }
+body.dnfl .homepagemessage:has(.dnfl-card) {
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
 body.dnfl table.report:not(.dnfl-table):not(#welcome):not(.toggle_login_content) {
   width: 100% !important;
   background-color: var(--dnfl-bg-card, #ffffff) !important;
@@ -2310,8 +2317,11 @@ body.dnfl .pagefooter {
   }
   body.dnfl,
   body.dnfl #body_home,
+  body.dnfl .pagebody,
   body.dnfl .homepagemodule,
   body.dnfl .homepagemessage,
+  body.dnfl .dnfl-card,
+  body.dnfl .dnfl-card-body,
   body.dnfl .mobile-wrap {
     max-width: 100% !important;
     min-width: 0 !important;
@@ -2320,7 +2330,8 @@ body.dnfl .pagefooter {
   body.dnfl {
     overflow-x: hidden !important;
   }
-  body.dnfl .dnfl-table-wrapper {
+  body.dnfl .dnfl-table-wrapper,
+  body.dnfl .dnfl-card-body .dnfl-table-wrapper {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
@@ -2328,14 +2339,19 @@ body.dnfl .pagefooter {
     -webkit-overflow-scrolling: touch !important;
     margin-bottom: 1rem !important;
   }
-  body.dnfl .dnfl-table-wrapper table.report {
+  body.dnfl .dnfl-table-wrapper table.report,
+  body.dnfl .dnfl-card-body .dnfl-table-wrapper table.report {
     width: auto !important;
     min-width: 100% !important;
     margin-bottom: 0 !important;
   }
   body.dnfl {
-    /* Stack MFL Multi-Column Layout Tables */
+    /* Stack MFL Multi-Column & Homepage Layout Tables */
   }
+  body.dnfl #homepagecolumns,
+  body.dnfl #homepagecolumns > tbody,
+  body.dnfl #homepagecolumns > tbody > tr,
+  body.dnfl #homepagecolumns > tbody > tr > td,
   body.dnfl table.two_column_layout,
   body.dnfl table.two_column_layout > tbody,
   body.dnfl table.two_column_layout > tbody > tr,

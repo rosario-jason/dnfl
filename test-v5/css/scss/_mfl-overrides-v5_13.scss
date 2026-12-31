@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_12.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_13.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -1100,6 +1100,14 @@ body.dnfl {
     box-shadow: var(--dnfl-shadow-subtle, 0 1px 3px rgba(0, 0, 0, 0.05)) !important;
     padding: 1rem !important;
     margin: 0 auto 1rem !important;
+
+    &:has(.dnfl-card) {
+      background-color: transparent !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
   }
 
   table.report:not(.dnfl-table):not(#welcome):not(.toggle_login_content) {
@@ -1271,8 +1279,11 @@ body.dnfl {
     /* Prevent Viewport Overflow & Enable Table Horizontal Scroll */
     &,
     #body_home,
+    .pagebody,
     .homepagemodule,
     .homepagemessage,
+    .dnfl-card,
+    .dnfl-card-body,
     .mobile-wrap {
       max-width: 100% !important;
       min-width: 0 !important;
@@ -1281,7 +1292,8 @@ body.dnfl {
 
     overflow-x: hidden !important;
 
-    .dnfl-table-wrapper {
+    .dnfl-table-wrapper,
+    .dnfl-card-body .dnfl-table-wrapper {
       display: block !important;
       width: 100% !important;
       max-width: 100% !important;
@@ -1296,7 +1308,11 @@ body.dnfl {
       }
     }
 
-    /* Stack MFL Multi-Column Layout Tables */
+    /* Stack MFL Multi-Column & Homepage Layout Tables */
+    #homepagecolumns,
+    #homepagecolumns > tbody,
+    #homepagecolumns > tbody > tr,
+    #homepagecolumns > tbody > tr > td,
     table.two_column_layout,
     table.two_column_layout > tbody,
     table.two_column_layout > tbody > tr,
