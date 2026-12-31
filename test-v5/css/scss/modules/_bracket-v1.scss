@@ -1,0 +1,532 @@
+// =============================================================================
+// DNFL Postseason Tournament Bracket Module Stylesheet v1.0
+// Scoped under #dnfl-bracket-container
+// =============================================================================
+
+#dnfl-bracket-container {
+    --dnfl-primary: #001A57;
+    --dnfl-navy-800: #001A57;
+    --dnfl-blue-600: #2563eb;
+    --dnfl-amber-500: #f59e0b;
+    --dnfl-gold: #c59b27;
+    --dnfl-gold-border: #eab308;
+    --dnfl-green-600: #16a34a;
+    --dnfl-green-50: #f0fdf4;
+    --dnfl-slate-50: #f8fafc;
+    --dnfl-slate-100: #f1f5f9;
+    --dnfl-slate-200: #e2e8f0;
+    --dnfl-slate-300: #cbd5e1;
+    --dnfl-slate-400: #94a3b8;
+    --dnfl-slate-500: #64748b;
+    --dnfl-slate-600: #475569;
+    --dnfl-slate-700: #334155;
+    --dnfl-slate-800: #1e293b;
+    --dnfl-slate-900: #0f172a;
+    --dnfl-my-team-bg: #fef9c3;
+    --dnfl-my-team-border: #facc15;
+    --dnfl-card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--dnfl-slate-900);
+    box-sizing: border-box;
+
+    * {
+        box-sizing: border-box;
+    }
+
+    // Outer Card
+    .dnfl-card {
+        background: #ffffff;
+        border: 1px solid var(--dnfl-slate-200);
+        border-radius: 12px;
+        box-shadow: var(--dnfl-card-shadow);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    // Card Header
+    .dnfl-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 1.5rem;
+        background: #ffffff;
+        border-bottom: 1px solid var(--dnfl-slate-200);
+
+        .dnfl-card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .dnfl-card-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--dnfl-navy-800);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dnfl-icon-amber {
+            color: var(--dnfl-gold);
+        }
+
+        .dnfl-badge-blue {
+            background: #eff6ff;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+            padding: 0.25rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+    }
+
+    // Tab Bar (Pills on Mobile, Round Directory on Desktop)
+    .dnfl-bracket-tab-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.25rem;
+        background: var(--dnfl-slate-50);
+        border-bottom: 1px solid var(--dnfl-slate-200);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+
+        &::-webkit-scrollbar {
+            height: 4px;
+        }
+        &::-webkit-scrollbar-thumb {
+            background: var(--dnfl-slate-300);
+            border-radius: 4px;
+        }
+    }
+
+    .dnfl-bracket-tab {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0.45rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--dnfl-slate-300);
+        background: #ffffff;
+        color: var(--dnfl-slate-700);
+        cursor: pointer;
+        transition: all 0.15s ease-in-out;
+        white-space: nowrap;
+
+        .dnfl-tab-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .dnfl-tab-subtitle {
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: var(--dnfl-slate-500);
+            line-height: 1.1;
+        }
+
+        &:hover {
+            background: var(--dnfl-slate-100);
+            border-color: var(--dnfl-slate-400);
+        }
+
+        &.dnfl-is-active {
+            background: var(--dnfl-navy-800);
+            border-color: var(--dnfl-navy-800);
+            color: #ffffff;
+
+            .dnfl-tab-subtitle {
+                color: rgba(255, 255, 255, 0.8);
+            }
+        }
+    }
+
+    // Legend Bar
+    .dnfl-legend-panel {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        padding: 0.65rem 1.25rem;
+        background: #ffffff;
+        border-bottom: 1px solid var(--dnfl-slate-200);
+        font-size: 0.75rem;
+        color: var(--dnfl-slate-600);
+        flex-wrap: wrap;
+
+        .dnfl-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .dnfl-seed-badge--legend {
+            width: 18px;
+            height: 18px;
+            font-size: 0.65rem;
+        }
+
+        .dnfl-legend-swatch {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+
+            &--my-team {
+                background: var(--dnfl-my-team-bg);
+                border: 1px solid var(--dnfl-my-team-border);
+            }
+            &--winner {
+                background: #dcfce7;
+                border: 1px solid #86efac;
+            }
+        }
+
+        .dnfl-legend-apg {
+            margin-left: auto;
+            font-style: italic;
+            color: var(--dnfl-slate-500);
+        }
+    }
+
+    // Bracket Viewport & Tree
+    .dnfl-bracket-viewport {
+        padding: 1.5rem 1.25rem;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        background: #fafafa;
+    }
+
+    .dnfl-bracket-tree {
+        display: flex;
+        gap: 1.5rem;
+        align-items: stretch;
+        min-width: 1040px; // Ensures 4 columns fit cleanly on desktop
+    }
+
+    // Round Column
+    .dnfl-bracket-column {
+        flex: 1 1 0;
+        min-width: 250px;
+        max-width: 320px;
+        display: flex;
+        flex-direction: column;
+
+        .dnfl-round-header {
+            background: #ffffff;
+            border: 1px solid var(--dnfl-slate-200);
+            border-radius: 8px;
+            padding: 0.6rem 0.75rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
+            &__title {
+                font-size: 0.88rem;
+                font-weight: 800;
+                color: var(--dnfl-navy-800);
+                letter-spacing: 0.02em;
+                text-transform: uppercase;
+            }
+
+            &__week {
+                font-size: 0.72rem;
+                font-weight: 600;
+                color: var(--dnfl-slate-500);
+            }
+        }
+
+        .dnfl-round-matchups {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            flex: 1;
+            gap: 1.25rem;
+        }
+
+        &.dnfl-round-superbowl {
+            .dnfl-round-header {
+                border-color: var(--dnfl-gold-border);
+                background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+
+                &__title {
+                    color: #b45309;
+                }
+            }
+        }
+    }
+
+    // Matchup Card
+    .dnfl-matchup-card {
+        background: #ffffff;
+        border: 1px solid var(--dnfl-slate-200);
+        border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+        transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+        &:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
+        }
+
+        &--superbowl {
+            border: 2px solid var(--dnfl-gold-border);
+            box-shadow: 0 4px 12px rgba(234, 179, 8, 0.12);
+        }
+    }
+
+    .dnfl-matchup-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.35rem 0.65rem;
+        background: var(--dnfl-slate-50);
+        border-bottom: 1px solid var(--dnfl-slate-200);
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--dnfl-slate-600);
+
+        .dnfl-matchup-num {
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .dnfl-matchup-status {
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.65rem;
+
+            &.dnfl-status--final {
+                background: #e2e8f0;
+                color: var(--dnfl-slate-800);
+            }
+            &.dnfl-status--upcoming {
+                background: #dbeafe;
+                color: #1e40af;
+            }
+        }
+    }
+
+    .dnfl-matchup-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .dnfl-matchup-divider {
+        height: 1px;
+        background: var(--dnfl-slate-100);
+    }
+
+    // Team Slot Row
+    .dnfl-matchup-slot {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 0.65rem;
+        transition: background-color 0.12s ease;
+        position: relative;
+
+        &.dnfl-row-my-team {
+            background-color: var(--dnfl-my-team-bg) !important;
+            border-left: 3px solid var(--dnfl-my-team-border);
+
+            .dnfl-team-name {
+                color: #854d0e;
+                font-weight: 800;
+            }
+        }
+
+        &.dnfl-slot-winner {
+            background-color: var(--dnfl-green-50);
+            border-left: 3px solid var(--dnfl-green-600);
+
+            .dnfl-slot-score {
+                color: var(--dnfl-green-600);
+                font-weight: 800;
+            }
+            .dnfl-team-name {
+                font-weight: 800;
+            }
+        }
+
+        &.dnfl-slot-eliminated {
+            opacity: 0.55;
+
+            .dnfl-team-name,
+            .dnfl-slot-score {
+                color: var(--dnfl-slate-500);
+            }
+        }
+    }
+
+    .dnfl-slot-seed {
+        flex-shrink: 0;
+    }
+
+    .dnfl-seed-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--dnfl-slate-100);
+        border: 1px solid var(--dnfl-slate-300);
+        font-size: 0.70rem;
+        font-weight: 800;
+        color: var(--dnfl-slate-800);
+    }
+
+    .dnfl-slot-icon {
+        flex-shrink: 0;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .dnfl-franchise-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+        }
+    }
+
+    .dnfl-slot-info {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+
+        .dnfl-team-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--dnfl-slate-900);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.2;
+
+            &--highlight {
+                color: #854d0e;
+            }
+        }
+
+        .dnfl-team-meta {
+            font-size: 0.68rem;
+            color: var(--dnfl-slate-500);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.1;
+
+            .dnfl-owner-name {
+                margin-right: 0.35rem;
+            }
+            .dnfl-record-text {
+                font-weight: 600;
+            }
+        }
+    }
+
+    .dnfl-slot-right {
+        flex-shrink: 0;
+        text-align: right;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .dnfl-slot-score {
+        font-size: 0.90rem;
+        font-weight: 700;
+        color: var(--dnfl-slate-900);
+        min-width: 44px;
+        text-align: right;
+        font-feature-settings: "tnum";
+        font-variant-numeric: tabular-nums;
+    }
+
+    .dnfl-slot-apg {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--dnfl-slate-600);
+        white-space: nowrap;
+
+        .dnfl-apg-unit {
+            font-size: 0.62rem;
+            font-weight: 500;
+            color: var(--dnfl-slate-400);
+        }
+    }
+
+    .dnfl-winner-arrow {
+        color: var(--dnfl-green-600);
+        font-size: 0.75rem;
+    }
+
+    // =========================================================================
+    // MOBILE RESPONSIVENESS (< 768px)
+    // Switches from 4-column tree to sticky round switcher tabs + 100% cards
+    // =========================================================================
+    @media (max-width: 768px) {
+        .dnfl-card-header {
+            padding: 1rem 1.1rem;
+        }
+
+        .dnfl-legend-panel {
+            gap: 0.85rem;
+            padding: 0.5rem 1rem;
+
+            .dnfl-legend-apg {
+                width: 100%;
+                margin-left: 0;
+                margin-top: 0.25rem;
+            }
+        }
+
+        .dnfl-bracket-viewport {
+            padding: 1rem 0.75rem;
+        }
+
+        .dnfl-bracket-tree {
+            min-width: 100%;
+            display: block;
+        }
+
+        .dnfl-bracket-column {
+            width: 100%;
+            max-width: 100%;
+
+            &.dnfl-mobile-hidden {
+                display: none !important;
+            }
+
+            &.dnfl-mobile-active {
+                display: flex !important;
+            }
+
+            .dnfl-round-header {
+                margin-bottom: 0.75rem;
+            }
+
+            .dnfl-round-matchups {
+                gap: 0.75rem;
+            }
+        }
+
+        .dnfl-matchup-slot {
+            padding: 0.6rem 0.75rem;
+        }
+
+        .dnfl-slot-info .dnfl-team-meta .dnfl-owner-name {
+            display: none; // Cuts vertical bulk on small viewports
+        }
+    }
+}
