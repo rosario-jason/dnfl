@@ -13,7 +13,7 @@
                 status indicator variables, elevation shadows, and motion timing.
                 Fully aligned with ground-truth dnfl-global-v4_58.css.
    ========================================================================== */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap");
 :root, .dnfl {
   /* ------------------------------------------------------------------------
      1. PRIMARY BRAND PALETTE
@@ -119,17 +119,17 @@
 }
 
 /* ==========================================================================
-   DNFL Base Stylesheet (_base-v5_02.scss)
+   DNFL Base Stylesheet (_base-v5_03.scss)
    Overrides MFL base typography, colors, links, and outer page shell.
    Scoped under body.dnfl so all rules take precedence cleanly.
    ========================================================================== */
 /* --------------------------------------------------------------------------
-   1. EXTERNAL FONT LOADING (INTER SYSTEM FONT FAMILY)
+   1. EXTERNAL FONT LOADING (ROBOTO + ROBOTO CONDENSED)
    -------------------------------------------------------------------------- */
 body.dnfl {
   background-color: var(--dnfl-bg-subhead, #f1f5f9) !important;
   color: var(--dnfl-text-main, #121212) !important;
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+  font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif !important;
   font-size: 14px !important;
   line-height: 1.5 !important;
   margin: 0 !important;
@@ -160,19 +160,34 @@ body.dnfl a:focus-visible {
   text-decoration: underline;
 }
 body.dnfl {
-  /* Headings (Override MFL's centered Roboto Condensed headings) */
+  /* Headings, Table Headers, Captions & Buttons (Roboto Condensed) */
 }
 body.dnfl h1,
 body.dnfl h2,
 body.dnfl h3,
 body.dnfl h4 {
-  font-family: inherit !important;
+  font-family: "Roboto Condensed", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   color: var(--dnfl-text-heading, #0f172a) !important;
   font-weight: 700 !important;
   text-align: left;
   margin-top: 0;
   margin-bottom: 0.75rem;
   line-height: 1.25;
+}
+body.dnfl th,
+body.dnfl caption,
+body.dnfl button,
+body.dnfl input[type=button],
+body.dnfl input[type=submit],
+body.dnfl .reportnavigation a {
+  font-family: "Roboto Condensed", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+}
+body.dnfl td a,
+body.dnfl td a:link,
+body.dnfl td a:active,
+body.dnfl td a:visited,
+body.dnfl td a:focus {
+  font-family: inherit !important;
 }
 body.dnfl h1 {
   font-size: 1.75rem !important;
@@ -1317,7 +1332,7 @@ a.dnfl-btn-secondary:hover,
 }
 
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_14.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_15.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -1363,7 +1378,7 @@ body.dnfl .myfantasyleague_menu {
   background-color: #262729 !important;
   border-bottom: none !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+  font-family: "Roboto Condensed", "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
   /* Hide native checkbox/label mobile triggers */
 }
 body.dnfl .myfantasyleague_menu > span,

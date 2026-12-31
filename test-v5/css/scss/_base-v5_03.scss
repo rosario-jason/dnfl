@@ -1,18 +1,18 @@
 /* ==========================================================================
-   DNFL Base Stylesheet (_base-v5_02.scss)
+   DNFL Base Stylesheet (_base-v5_03.scss)
    Overrides MFL base typography, colors, links, and outer page shell.
    Scoped under body.dnfl so all rules take precedence cleanly.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. EXTERNAL FONT LOADING (INTER SYSTEM FONT FAMILY)
+   1. EXTERNAL FONT LOADING (ROBOTO + ROBOTO CONDENSED)
    -------------------------------------------------------------------------- */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap");
 
 body.dnfl {
   background-color: var(--dnfl-bg-subhead, #f1f5f9) !important;
   color: var(--dnfl-text-main, #121212) !important;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI',
     Helvetica, Arial, sans-serif !important;
   font-size: 14px !important;
   line-height: 1.5 !important;
@@ -44,18 +44,37 @@ body.dnfl {
     text-decoration: underline;
   }
 
-  /* Headings (Override MFL's centered Roboto Condensed headings) */
+  /* Headings, Table Headers, Captions & Buttons (Roboto Condensed) */
   h1,
   h2,
   h3,
   h4 {
-    font-family: inherit !important;
+    font-family: 'Roboto Condensed', 'Roboto', -apple-system, BlinkMacSystemFont,
+      'Segoe UI', sans-serif !important;
     color: var(--dnfl-text-heading, #0f172a) !important;
     font-weight: 700 !important;
     text-align: left;
     margin-top: 0;
     margin-bottom: 0.75rem;
     line-height: 1.25;
+  }
+
+  th,
+  caption,
+  button,
+  input[type="button"],
+  input[type="submit"],
+  .reportnavigation a {
+    font-family: 'Roboto Condensed', 'Roboto', -apple-system, BlinkMacSystemFont,
+      'Segoe UI', sans-serif !important;
+  }
+
+  td a,
+  td a:link,
+  td a:active,
+  td a:visited,
+  td a:focus {
+    font-family: inherit !important;
   }
 
   h1 { font-size: 1.75rem !important; }

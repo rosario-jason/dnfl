@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_14.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_15.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -45,7 +45,7 @@ body.dnfl {
     background-color: #262729 !important;
     border-bottom: none !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    font-family: 'Roboto Condensed', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
 
     /* Hide native checkbox/label mobile triggers */
     > span,
