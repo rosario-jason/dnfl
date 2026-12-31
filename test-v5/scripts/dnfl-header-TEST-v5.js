@@ -10,7 +10,7 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "5.13 - shell-nav test",
+        VERSION: "5.14 - DNFL Standing Module Added",
         BASE_URL: "https://dnfl.live/test-v5/scripts/",
 
         STYLESHEETS: [
@@ -26,7 +26,8 @@
 
         FEATURE_MODULES: [
             // { name: "ui-enhancements", url: "dnfl-ui-enhancements-TEST.js" },
-            { name: "shell-nav",   url: "dnfl-shell-v5_10.js" }
+            { name: "shell-nav",   url: "dnfl-shell-v5_10.js" },
+            { name: "standings", url: "dnfl-standings-v4_13.js" }
         ],
 
         CONDITIONAL_LIBRARIES: {
