@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_09.js)
+   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_10.js)
    Duke Networking Fantasy League (DNFL)
    - Injects ESPN-matched left DNFL brand block & right utility icons
    - ESPN-style 2-column Account/Login dropdown (Welcome, Switch to Commissioner,
@@ -11,8 +11,8 @@
 (function (window, document) {
     'use strict';
 
-    if (window.DNFLShellLoaded_v5_09) return;
-    window.DNFLShellLoaded_v5_09 = true;
+    if (window.DNFLShellLoaded_v5_10) return;
+    window.DNFLShellLoaded_v5_10 = true;
 
     window.DNFL = window.DNFL || {};
 
@@ -362,9 +362,7 @@
 
         const logoColHtml = session.teamLogo
             ? `<div class="dnfl-account-col-team">
-                    <div class="dnfl-account-team-card">
-                        <img src="${escapeHtml(session.teamLogo)}" alt="${escapeHtml(session.franchiseName)}" class="dnfl-account-team-logo" onerror="this.closest('.dnfl-account-col-team').style.display='none';" />
-                    </div>
+                    <img src="${escapeHtml(session.teamLogo)}" alt="${escapeHtml(session.franchiseName)}" class="dnfl-account-team-logo" onerror="this.closest('.dnfl-account-col-team').style.display='none';" />
                 </div>`
             : '';
 
