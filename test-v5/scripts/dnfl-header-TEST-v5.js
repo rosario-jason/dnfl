@@ -10,7 +10,7 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "5.14 - DNFL Standing Module Added",
+        VERSION: "5.14 - DNFL Standing Module TEST",
         BASE_URL: "https://dnfl.live/test-v5/scripts/",
 
         STYLESHEETS: [
@@ -31,10 +31,10 @@
         ],
 
         CONDITIONAL_LIBRARIES: {
-            // chartjs: {
-            //     url: "https://cdn.jsdelivr.net/npm/chart.js",
-            //     targets: ["#dnfl_powerRankingChart", "#dnfl_chartWrapperContainer"]
-            // }
+            chartjs: {
+                url: "https://cdn.jsdelivr.net/npm/chart.js",
+                targets: ["#dnfl_powerRankingChart", "#dnfl_chartWrapperContainer"]
+            }
         }
     };
 
