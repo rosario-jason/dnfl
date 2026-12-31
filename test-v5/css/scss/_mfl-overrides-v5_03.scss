@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v2.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_03.scss)
    ESPN-inspired sticky navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -267,7 +267,7 @@ body.dnfl {
       }
 
       &.dnfl-notif-popover {
-        width: 320px;
+        width: 360px;
         max-width: calc(100vw - 1.5rem);
       }
     }
@@ -346,7 +346,7 @@ body.dnfl {
 
     /* Notifications Dropdown Body */
     .dnfl-notif-body {
-      max-height: 360px;
+      max-height: 400px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -356,6 +356,28 @@ body.dnfl {
       text-align: center;
       font-size: 0.85rem;
       color: var(--dnfl-text-muted, #555555);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .dnfl-notif-footer-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--dnfl-primary, #0577B1) !important;
+      text-decoration: none !important;
+
+      &:hover {
+        text-decoration: underline !important;
+      }
+    }
+
+    .dnfl-notif-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 0.9rem;
     }
 
     .dnfl-notif-section-title {
@@ -365,6 +387,18 @@ body.dnfl {
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--dnfl-primary, #0577B1);
+    }
+
+    .dnfl-notif-section-link {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--dnfl-text-muted, #555555) !important;
+      text-decoration: none !important;
+
+      &:hover {
+        color: var(--dnfl-primary, #0577B1) !important;
+        text-decoration: underline !important;
+      }
     }
 
     .dnfl-notif-list {
@@ -401,6 +435,128 @@ body.dnfl {
       a.dnfl-notif-item:hover {
         background-color: var(--dnfl-primary-ultra-light, #f0f9ff) !important;
         color: var(--dnfl-primary, #0577B1) !important;
+      }
+    }
+
+    /* Rich Expandable Reminder & Notice Cards */
+    .dnfl-notif-card {
+      padding: 0.55rem 0.9rem !important;
+      border-bottom: 1px solid #f1f5f9;
+      background-color: #ffffff;
+    }
+
+    .dnfl-notif-card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+
+      i {
+        margin-top: 0.15rem;
+        color: var(--dnfl-primary, #0577B1);
+        flex-shrink: 0;
+      }
+    }
+
+    .dnfl-notif-card-summary {
+      font-size: 0.825rem !important;
+      line-height: 1.35;
+      font-weight: 500;
+      color: var(--dnfl-text-heading, #0f172a) !important;
+      white-space: normal !important;
+      text-decoration: none !important;
+      word-break: break-word;
+    }
+
+    a.dnfl-notif-card-summary:hover {
+      color: var(--dnfl-primary, #0577B1) !important;
+      text-decoration: underline !important;
+    }
+
+    .dnfl-notif-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-top: 0.35rem;
+      padding-left: 1.45rem;
+    }
+
+    .dnfl-notif-toggle {
+      padding: 0.15rem 0.5rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--dnfl-primary, #0577B1);
+      background-color: var(--dnfl-primary-ultra-light, #f0f9ff);
+      border: 1px solid var(--dnfl-primary-light, #b6e2ff);
+      border-radius: var(--dnfl-radius-sm, 4px);
+      cursor: pointer;
+
+      &:hover {
+        background-color: var(--dnfl-primary, #0577B1);
+        color: #ffffff;
+      }
+    }
+
+    .dnfl-notif-open-link {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--dnfl-text-muted, #555555) !important;
+      text-decoration: none !important;
+
+      &:hover {
+        color: var(--dnfl-primary, #0577B1) !important;
+        text-decoration: underline !important;
+      }
+    }
+
+    .dnfl-notif-card-details {
+      display: none;
+      margin-top: 0.5rem;
+      margin-left: 1.45rem;
+      padding: 0.55rem 0.65rem;
+      background-color: #f8fafc;
+      border: 1px solid var(--dnfl-border-subtle, #e2e8f0);
+      border-radius: var(--dnfl-radius-sm, 4px);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: var(--dnfl-text-main, #121212);
+      white-space: normal !important;
+      word-break: break-word;
+
+      &.is-expanded {
+        display: block;
+      }
+
+      .dnfl-notif-cell + .dnfl-notif-cell {
+        margin-top: 0.35rem;
+        padding-top: 0.35rem;
+        border-top: 1px dashed #e2e8f0;
+      }
+
+      a {
+        color: var(--dnfl-primary, #0577B1) !important;
+        text-decoration: underline !important;
+        font-weight: 600;
+      }
+
+      ul,
+      ol {
+        margin: 0.25rem 0 0.25rem 1.1rem !important;
+        padding: 0 !important;
+        list-style: disc !important;
+      }
+
+      table {
+        width: 100% !important;
+        border-collapse: collapse;
+        font-size: 0.76rem;
+        margin: 0.25rem 0;
+
+        th,
+        td {
+          padding: 0.25rem 0.35rem !important;
+          border: 1px solid #e2e8f0;
+          text-align: left;
+        }
       }
     }
 

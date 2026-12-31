@@ -1,12 +1,12 @@
 /* ==========================================================================
-   DNFL Master MFL Shell & Navigation Enhancements (dnfl-shell-v5_02.js)
+   DNFL Master MFL Shell & Navigation Enhancements (dnfl-shell-v5_03.js)
    Duke Networking Fantasy League (DNFL)
    ========================================================================== */
 
 (function (window, document) {
     'use strict';
 
-    const SHELL_VERSION = '5.0.2';
+    const SHELL_VERSION = '5.0.3';
     const tag = `[DNFL Shell v${SHELL_VERSION}]`;
 
     // =========================================================================
@@ -37,9 +37,10 @@
     // 2. MFL Context Helpers
     // =========================================================================
     function getMflContext() {
+        const sameOriginBaseUrl = window.location.origin.replace(/\/$/, '');
         const baseUrl = (typeof window.baseURLDynamic === 'string' && window.baseURLDynamic)
             ? window.baseURLDynamic.replace(/\/$/, '')
-            : window.location.origin;
+            : sameOriginBaseUrl;
 
         const yearMatch = window.location.pathname.match(/\/(\d{4})\//);
         const year = (typeof window.year !== 'undefined' && window.year)
@@ -52,11 +53,27 @@
             ? String(window.league_id)
             : (leagueParamMatch ? leagueParamMatch[1] : '');
 
+        const franchiseId = (typeof window.franchise_id !== 'undefined' && window.franchise_id)
+            ? String(window.franchise_id)
+            : '';
+
         const homeUrl = leagueId
             ? `${baseUrl}/${year}/home/${leagueId}`
             : `${baseUrl}/`;
 
-        return { baseUrl, year, leagueId, homeUrl };
+        const sameOriginHomeUrl = leagueId
+            ? `${sameOriginBaseUrl}/${year}/home/${leagueId}`
+            : `${sameOriginBaseUrl}/`;
+
+        return {
+            baseUrl,
+            sameOriginBaseUrl,
+            year,
+            leagueId,
+            franchiseId,
+            homeUrl,
+            sameOriginHomeUrl
+        };
     }
 
     function getCategoryIcon(label) {
@@ -112,9 +129,47 @@
     }
 
     // =========================================================================
-    // 4. User Welcome / Account Links Loader (Fixes Issue 1: Logout / Switch Role)
+    // 4. User Welcome / Account Links Loader (Merged DOM + ?MODULE=WELCOME)
     // =========================================================================
-    function renderAccountLinks(listEl, headerEl, links, greetingText) {
+    function extractLinksFromSelector(rootDoc, selector) {
+        if (!rootDoc) return [];
+        return Array.from(rootDoc.querySelectorAll(selector))
+            .map((a) => ({
+                href: (a.getAttribute('href') || '').trim(),
+                label: (a.textContent || '').replace(/\s+/g, ' ').trim(),
+                target: (a.getAttribute('target') || '').trim()
+            }))
+            .filter((l) => l.label && l.href && !l.href.startsWith('javascript:'));
+    }
+
+    function normalizeHrefForDedupe(href) {
+        try {
+            const u = new URL(href, window.location.origin);
+            return `${u.pathname}${u.search}`.toLowerCase();
+        } catch (e) {
+            return (href || '').toLowerCase();
+        }
+    }
+
+    function mergeAndDedupeLinks(...linkLists) {
+        const seen = new Set();
+        const merged = [];
+
+        linkLists.forEach((list) => {
+            if (!Array.isArray(list)) return;
+            list.forEach((item) => {
+                if (!item || !item.label || !item.href) return;
+                const key = `${normalizeHrefForDedupe(item.href)}|${item.label.toLowerCase()}`;
+                if (seen.has(key)) return;
+                seen.add(key);
+                merged.push(item);
+            });
+        });
+
+        return merged;
+    }
+
+    function renderAccountLinks(listEl, headerEl, links, greetingText, ctx) {
         if (!listEl) return;
         if (headerEl && greetingText) {
             headerEl.textContent = greetingText;
@@ -124,7 +179,6 @@
         if (!links || links.length === 0) {
             const li = document.createElement('li');
             const a = document.createElement('a');
-            const ctx = getMflContext();
             a.href = ctx.leagueId
                 ? `${ctx.baseUrl}/${ctx.year}/login?L=${ctx.leagueId}`
                 : `${ctx.baseUrl}/${ctx.year}/login`;
@@ -139,121 +193,178 @@
             const a = document.createElement('a');
             a.href = item.href;
             if (item.target) a.target = item.target;
-            a.innerHTML = '<i class="fa-solid fa-angle-right" aria-hidden="true"></i><span></span>';
+
+            const isLogout = /logout/i.test(item.href) || /log\s*out/i.test(item.label);
+            const iconClass = item.icon || (isLogout ? 'fa-right-from-bracket' : 'fa-angle-right');
+
+            a.innerHTML = `<i class="fa-solid ${iconClass}" aria-hidden="true"></i><span></span>`;
             a.querySelector('span').textContent = item.label;
             li.appendChild(a);
             listEl.appendChild(li);
         });
     }
 
-    function extractLinksFromWelcomeTable(rootDoc) {
-        return Array.from(rootDoc.querySelectorAll('#welcome td a'))
-            .map((a) => ({
-                href: a.getAttribute('href') || '#',
-                label: (a.textContent || '').trim(),
-                target: a.getAttribute('target') || ''
-            }))
-            .filter((l) => l.label);
-    }
-
-    async function populateAccountMenus(accountContainers) {
+    async function populateAccountMenus(accountContainers, ctx) {
         if (!accountContainers || accountContainers.length === 0) return;
 
-        // Determine user greeting from .pageheader .welcome (e.g. "JROSARIO: COMMISSIONER")
-        const domWelcome = document.querySelector('.pageheader .welcome');
+        // 1. Gather greeting & links from .pageheader .welcome (always present in MFL DOM)
+        const domPageHeaderWelcome = document.querySelector('.pageheader .welcome');
+        const pageHeaderLinks = extractLinksFromSelector(domPageHeaderWelcome, 'a[href]');
+
         let greeting = 'Account & Settings';
-        if (domWelcome) {
-            const boldEl = domWelcome.querySelector('b, strong, a');
+        if (domPageHeaderWelcome) {
+            const boldEl = domPageHeaderWelcome.querySelector('b, strong, a');
             if (boldEl && boldEl.textContent.trim()) {
-                greeting = boldEl.textContent.trim();
+                greeting = boldEl.textContent.replace(/\s+/g, ' ').trim();
             }
         }
 
-        // 1. Check if #welcome module is already in the DOM
-        const domWelcomeLinks = extractLinksFromWelcomeTable(document);
-        if (domWelcomeLinks.length > 0) {
-            const domWelcomeBold = document.querySelector('#welcome td b, #welcome td strong');
-            if (domWelcomeBold && domWelcomeBold.textContent.trim()) {
-                greeting = domWelcomeBold.textContent.trim();
-            }
-            accountContainers.forEach(({ listEl, headerEl }) => {
-                renderAccountLinks(listEl, headerEl, domWelcomeLinks, greeting);
-            });
-            return;
+        // 2. Gather links from #welcome if already present in DOM
+        const domWelcomeLinks = extractLinksFromSelector(document, '#welcome a[href]');
+        const domWelcomeBold = document.querySelector('#welcome td b, #welcome td strong');
+        if (domWelcomeBold && domWelcomeBold.textContent.trim()) {
+            greeting = domWelcomeBold.textContent.replace(/\s+/g, ' ').trim();
         }
 
-        // 2. Fetch ?MODULE=WELCOME (where MFL places Logout, Switch to Owner, etc.)
-        const ctx = getMflContext();
-        if (ctx.leagueId) {
+        // 3. Fetch ?MODULE=WELCOME via same-origin URL if #welcome isn't in DOM
+        let fetchedWelcomeLinks = [];
+        if (domWelcomeLinks.length === 0 && ctx.leagueId) {
             try {
-                const resp = await fetch(`${ctx.baseUrl}/${ctx.year}/home/${ctx.leagueId}?MODULE=WELCOME`, {
+                const resp = await fetch(`${ctx.sameOriginHomeUrl}?MODULE=WELCOME`, {
                     credentials: 'same-origin'
                 });
                 if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
                 const html = await resp.text();
                 const doc = new DOMParser().parseFromString(html, 'text/html');
-                const fetchedLinks = extractLinksFromWelcomeTable(doc);
+                fetchedWelcomeLinks = extractLinksFromSelector(doc, '#welcome a[href]');
 
                 const fetchedBold = doc.querySelector('#welcome td b, #welcome td strong');
                 if (fetchedBold && fetchedBold.textContent.trim()) {
-                    greeting = fetchedBold.textContent.trim();
-                }
-
-                if (fetchedLinks.length > 0) {
-                    accountContainers.forEach(({ listEl, headerEl }) => {
-                        renderAccountLinks(listEl, headerEl, fetchedLinks, greeting);
-                    });
-                    return;
+                    greeting = fetchedBold.textContent.replace(/\s+/g, ' ').trim();
                 }
             } catch (err) {
                 console.warn(`${tag} Could not load ?MODULE=WELCOME links:`, err);
             }
         }
 
-        // 3. Final fallback to any links found in .pageheader .welcome
-        const fallbackLinks = domWelcome
-            ? Array.from(domWelcome.querySelectorAll('a')).map((a) => ({
-                href: a.getAttribute('href') || '#',
-                label: (a.textContent || '').trim(),
-                target: a.getAttribute('target') || ''
-            })).filter((l) => l.label)
-            : [];
+        // 4. Merge & dedupe all discovered links
+        const mergedLinks = mergeAndDedupeLinks(fetchedWelcomeLinks, domWelcomeLinks, pageHeaderLinks);
+
+        // 5. Ensure Logout link exists if user appears logged in
+        const isLoggedIn = Boolean(ctx.franchiseId)
+            || (domPageHeaderWelcome && !/^\s*login\s*$/i.test(greeting) && mergedLinks.some((l) => !/\/login/i.test(l.href)));
+
+        const hasLogout = mergedLinks.some(
+            (l) => /\/logout/i.test(l.href) || /log\s*out/i.test(l.label)
+        );
+
+        if (isLoggedIn && !hasLogout && ctx.leagueId) {
+            mergedLinks.push({
+                href: `${ctx.baseUrl}/${ctx.year}/logout?L=${ctx.leagueId}`,
+                label: 'Logout',
+                target: '',
+                icon: 'fa-right-from-bracket'
+            });
+        }
 
         accountContainers.forEach(({ listEl, headerEl }) => {
-            renderAccountLinks(listEl, headerEl, fallbackLinks, greeting);
+            renderAccountLinks(listEl, headerEl, mergedLinks, greeting, ctx);
         });
     }
 
     // =========================================================================
-    // 5. Notifications, League Reminders & Homepage Messages Loader (Issue 3)
+    // 5. Notifications, League Reminders & Homepage Messages Loader
     // =========================================================================
-    function extractCleanTextAndLinks(containerEl) {
+    function sanitizeRichFragment(rootEl) {
+        const clone = rootEl.cloneNode(true);
+        clone.querySelectorAll('script, iframe, object, embed, style, link').forEach((el) => el.remove());
+        clone.querySelectorAll('*').forEach((el) => {
+            Array.from(el.attributes).forEach((attr) => {
+                if (attr.name.toLowerCase().startsWith('on')) {
+                    el.removeAttribute(attr.name);
+                }
+                if ((attr.name === 'href' || attr.name === 'src') && /^\s*javascript:/i.test(attr.value)) {
+                    el.removeAttribute(attr.name);
+                }
+            });
+        });
+        return clone;
+    }
+
+    function extractRichNotificationCards(containerEl, type) {
         const items = [];
         if (!containerEl) return items;
 
-        const rows = Array.from(containerEl.querySelectorAll('tr'));
-        const contentRows = rows.length > 0 ? rows : [containerEl];
+        // Grab section caption/header if available
+        const captionEl = containerEl.querySelector('caption, th');
+        const containerTitle = captionEl ? captionEl.textContent.replace(/\s+/g, ' ').trim() : '';
 
+        const rows = Array.from(containerEl.querySelectorAll(':scope > tbody > tr, :scope > tr'));
+        const contentRows = rows.length > 0
+            ? rows.filter((row) => row.querySelectorAll('td').length > 0)
+            : [containerEl];
+
+        // If it's a .homepagemessage with multiple rows or complex layout, group or extract per row
         contentRows.forEach((row) => {
-            // Skip pure header rows (only <th>)
-            if (row.tagName === 'TR' && row.querySelectorAll('td').length === 0) return;
+            const cells = row.tagName === 'TR'
+                ? Array.from(row.querySelectorAll(':scope > td'))
+                : [row];
 
-            const cell = row.tagName === 'TR' ? (row.querySelector('td') || row) : row;
-            const text = (cell.textContent || '').replace(/\s+/g, ' ').trim();
-            if (!text) return;
+            if (cells.length === 0) return;
 
-            const linkEl = cell.querySelector('a[href]');
+            const htmlParts = [];
+            const textParts = [];
+            let firstHref = '';
+            let firstTarget = '';
+
+            cells.forEach((cell) => {
+                const sanitized = sanitizeRichFragment(cell);
+                const cellText = (sanitized.textContent || '').replace(/\s+/g, ' ').trim();
+                const cellHtml = sanitized.innerHTML.trim();
+                if (!cellText && !sanitized.querySelector('img, a, table')) return;
+
+                if (!firstHref) {
+                    const firstLink = sanitized.querySelector('a[href]');
+                    if (firstLink) {
+                        firstHref = firstLink.getAttribute('href') || '';
+                        firstTarget = firstLink.getAttribute('target') || '';
+                    }
+                }
+
+                if (cellText) textParts.push(cellText);
+                if (cellHtml) htmlParts.push(`<div class="dnfl-notif-cell">${cellHtml}</div>`);
+            });
+
+            const fullText = textParts.join(' — ').trim();
+            const fullHtml = htmlParts.join('');
+            if (!fullText && !fullHtml) return;
+
+            const tempWrap = document.createElement('div');
+            tempWrap.innerHTML = fullHtml;
+            const linkCount = tempWrap.querySelectorAll('a[href]').length;
+            const hasRichStructure = Boolean(
+                tempWrap.querySelector('br, p, ul, ol, table, div > div') || linkCount > 1 || fullText.length > 105
+            );
+
+            const summary = fullText.length > 105
+                ? `${fullText.slice(0, 102).trim()}...`
+                : (fullText || containerTitle || (type === 'reminder' ? 'League Reminder' : 'League Notice'));
+
             items.push({
-                text,
-                href: linkEl ? linkEl.getAttribute('href') : '',
-                target: linkEl ? (linkEl.getAttribute('target') || '') : ''
+                type,
+                title: containerTitle,
+                summary,
+                fullHtml,
+                hasRichStructure,
+                href: firstHref,
+                target: firstTarget
             });
         });
 
         return items;
     }
 
-    function renderNotifications(notifContainers, payload) {
+    function renderNotifications(notifContainers, payload, ctx) {
         const totalCount =
             payload.alerts.length +
             payload.reminders.length +
@@ -281,21 +392,30 @@
                 const empty = document.createElement('div');
                 empty.className = 'dnfl-notif-empty';
                 empty.textContent = 'No active notifications';
+
+                if (ctx.leagueId && ctx.franchiseId) {
+                    const customLink = document.createElement('a');
+                    customLink.className = 'dnfl-notif-footer-link';
+                    customLink.href = `${ctx.baseUrl}/${ctx.year}/csetup?L=${ctx.leagueId}&C=FCUSTOM&F=${ctx.franchiseId}`;
+                    customLink.textContent = 'Configure League Reminders';
+                    empty.appendChild(customLink);
+                }
+
                 bodyEl.appendChild(empty);
                 return;
             }
 
-            function appendSection(title, items, iconClass) {
-                if (!items || items.length === 0) return;
+            // Alerts Section (Simple actionable items)
+            if (payload.alerts.length > 0) {
                 const secTitle = document.createElement('div');
                 secTitle.className = 'dnfl-notif-section-title';
-                secTitle.textContent = title;
+                secTitle.textContent = 'Alerts';
                 bodyEl.appendChild(secTitle);
 
                 const ul = document.createElement('ul');
                 ul.className = 'dnfl-notif-list';
 
-                items.forEach((item) => {
+                payload.alerts.forEach((item) => {
                     const li = document.createElement('li');
                     const el = item.href ? document.createElement('a') : document.createElement('div');
                     el.className = 'dnfl-notif-item';
@@ -303,7 +423,7 @@
                         el.href = item.href;
                         if (item.target) el.target = item.target;
                     }
-                    el.innerHTML = `<i class="fa-solid ${iconClass}" aria-hidden="true"></i><span></span>`;
+                    el.innerHTML = '<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span></span>';
                     el.querySelector('span').textContent = item.text;
                     li.appendChild(el);
                     ul.appendChild(li);
@@ -312,16 +432,153 @@
                 bodyEl.appendChild(ul);
             }
 
-            appendSection('Alerts', payload.alerts, 'fa-circle-exclamation');
-            appendSection('League Reminders', payload.reminders, 'fa-calendar-check');
-            appendSection('League Notices', payload.messages, 'fa-bullhorn');
+            // Rich Expandable Sections (League Reminders & League Notices)
+            function appendRichSection(title, items, iconClass, fallbackHref, fallbackLabel) {
+                if (!items || items.length === 0) return;
+
+                const secHeader = document.createElement('div');
+                secHeader.className = 'dnfl-notif-section-header';
+
+                const secTitle = document.createElement('div');
+                secTitle.className = 'dnfl-notif-section-title';
+                secTitle.textContent = title;
+                secHeader.appendChild(secTitle);
+
+                if (fallbackHref) {
+                    const viewAll = document.createElement('a');
+                    viewAll.className = 'dnfl-notif-section-link';
+                    viewAll.href = fallbackHref;
+                    viewAll.textContent = fallbackLabel || 'View';
+                    secHeader.appendChild(viewAll);
+                }
+
+                bodyEl.appendChild(secHeader);
+
+                const ul = document.createElement('ul');
+                ul.className = 'dnfl-notif-list dnfl-notif-rich-list';
+
+                items.forEach((item) => {
+                    const li = document.createElement('li');
+                    li.className = 'dnfl-notif-card';
+
+                    const cardHeader = document.createElement('div');
+                    cardHeader.className = 'dnfl-notif-card-header';
+
+                    const icon = document.createElement('i');
+                    icon.className = `fa-solid ${iconClass}`;
+                    icon.setAttribute('aria-hidden', 'true');
+                    cardHeader.appendChild(icon);
+
+                    if (!item.hasRichStructure && item.href) {
+                        const directLink = document.createElement('a');
+                        directLink.className = 'dnfl-notif-card-summary';
+                        directLink.href = item.href;
+                        if (item.target) directLink.target = item.target;
+                        directLink.textContent = item.summary;
+                        cardHeader.appendChild(directLink);
+                    } else {
+                        const summarySpan = document.createElement('span');
+                        summarySpan.className = 'dnfl-notif-card-summary';
+                        summarySpan.textContent = item.summary;
+                        cardHeader.appendChild(summarySpan);
+                    }
+
+                    li.appendChild(cardHeader);
+
+                    if (item.hasRichStructure && item.fullHtml) {
+                        const actionsRow = document.createElement('div');
+                        actionsRow.className = 'dnfl-notif-card-actions';
+
+                        const toggleBtn = document.createElement('button');
+                        toggleBtn.type = 'button';
+                        toggleBtn.className = 'dnfl-notif-toggle';
+                        toggleBtn.setAttribute('aria-expanded', 'false');
+                        toggleBtn.textContent = 'Details';
+
+                        const detailsBox = document.createElement('div');
+                        detailsBox.className = 'dnfl-notif-card-details';
+                        detailsBox.innerHTML = item.fullHtml;
+
+                        toggleBtn.addEventListener('click', (e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            const expanded = detailsBox.classList.toggle('is-expanded');
+                            toggleBtn.setAttribute('aria-expanded', String(expanded));
+                            toggleBtn.textContent = expanded ? 'Hide' : 'Details';
+                        });
+
+                        actionsRow.appendChild(toggleBtn);
+
+                        if (item.href) {
+                            const openLink = document.createElement('a');
+                            openLink.className = 'dnfl-notif-open-link';
+                            openLink.href = item.href;
+                            if (item.target) openLink.target = item.target;
+                            openLink.textContent = 'Open Link';
+                            actionsRow.appendChild(openLink);
+                        }
+
+                        li.appendChild(actionsRow);
+                        li.appendChild(detailsBox);
+                    }
+
+                    ul.appendChild(li);
+                });
+
+                bodyEl.appendChild(ul);
+            }
+
+            const homeRemindersHref = ctx.leagueId ? `${ctx.homeUrl}#league_reminders` : '';
+            appendRichSection('League Reminders', payload.reminders, 'fa-calendar-check', homeRemindersHref, 'On Home');
+            appendRichSection('League Notices', payload.messages, 'fa-bullhorn', ctx.leagueId ? ctx.homeUrl : '', 'On Home');
         });
+    }
+
+    async function fetchTradeAlertsFallback(ctx, existingAlerts) {
+        if (!ctx.leagueId || !ctx.franchiseId) return [];
+        const hasTradeAlert = existingAlerts.some((a) => /trade/i.test(a.text));
+        if (hasTradeAlert) return [];
+
+        try {
+            const resp = await fetch(`${ctx.sameOriginHomeUrl}?MODULE=TRADES`, {
+                credentials: 'same-origin'
+            });
+            if (!resp.ok) return [];
+            const html = await resp.text();
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const tradeAlerts = [];
+            const checks = [
+                { match: 'proposed by me', label: 'Trade(s) Proposed by You', href: `${ctx.baseUrl}/${ctx.year}/options?L=${ctx.leagueId}&O=05` },
+                { match: 'proposed by others', label: 'Trade Offer(s) Proposed by Others', href: `${ctx.baseUrl}/${ctx.year}/options?L=${ctx.leagueId}&O=05` },
+                { match: 'awaiting your review', label: 'Trade(s) Awaiting Your Review', href: `${ctx.baseUrl}/${ctx.year}/options?L=${ctx.leagueId}&O=05` },
+                { match: 'pending commissioner review', label: 'Trade(s) Pending Commissioner Review', href: `${ctx.baseUrl}/${ctx.year}/csetup?L=${ctx.leagueId}&C=REVTRAD` }
+            ];
+
+            doc.querySelectorAll('#trades td').forEach((td) => {
+                const txt = (td.textContent || '').toLowerCase();
+                checks.forEach((chk) => {
+                    if (txt.includes(chk.match)) {
+                        const count = parseInt(td.textContent, 10);
+                        if (count > 0) {
+                            tradeAlerts.push({
+                                text: `${count} ${chk.label}`,
+                                href: chk.href
+                            });
+                        }
+                    }
+                });
+            });
+
+            return tradeAlerts;
+        } catch (err) {
+            return [];
+        }
     }
 
     async function populateNotifications(notifContainers, ctx) {
         if (!notifContainers || notifContainers.length === 0) return;
 
-        const alerts = [];
+        let alerts = [];
         const attrs = window.leagueAttributes || {};
 
         if (Number(attrs.NewPrivateMessages) > 0) {
@@ -370,38 +627,50 @@
 
         if (domReminder || domMessages.length > 0) {
             if (domReminder) {
-                reminders = extractCleanTextAndLinks(domReminder);
+                reminders = extractRichNotificationCards(domReminder, 'reminder');
             }
             domMessages.forEach((msgEl) => {
-                messages = messages.concat(extractCleanTextAndLinks(msgEl));
+                messages = messages.concat(extractRichNotificationCards(msgEl, 'notice'));
             });
-            renderNotifications(notifContainers, { alerts, reminders, messages });
+            renderNotifications(notifContainers, { alerts, reminders, messages }, ctx);
+
+            const extraTradeAlerts = await fetchTradeAlertsFallback(ctx, alerts);
+            if (extraTradeAlerts.length > 0) {
+                alerts = alerts.concat(extraTradeAlerts);
+                renderNotifications(notifContainers, { alerts, reminders, messages }, ctx);
+            }
             return;
         }
 
-        // Render alerts immediately while fetching homepage reminders/notices if on a subpage
-        renderNotifications(notifContainers, { alerts, reminders, messages });
+        // Render alerts immediately while fetching homepage reminders/notices & trade details if on a subpage
+        renderNotifications(notifContainers, { alerts, reminders, messages }, ctx);
 
         if (!ctx.leagueId) return;
 
         try {
-            const resp = await fetch(`${ctx.baseUrl}/${ctx.year}/home/${ctx.leagueId}`, {
-                credentials: 'same-origin'
-            });
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const html = await resp.text();
-            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const [homeResult, extraTradeAlerts] = await Promise.all([
+                fetch(`${ctx.sameOriginHomeUrl}`, { credentials: 'same-origin' })
+                    .then((resp) => (resp.ok ? resp.text() : ''))
+                    .catch(() => ''),
+                fetchTradeAlertsFallback(ctx, alerts)
+            ]);
 
-            const fetchedReminder = doc.querySelector('#league_reminders');
-            if (fetchedReminder) {
-                reminders = extractCleanTextAndLinks(fetchedReminder);
+            if (extraTradeAlerts.length > 0) {
+                alerts = alerts.concat(extraTradeAlerts);
             }
 
-            doc.querySelectorAll('.homepagemessage:not(#league_reminders)').forEach((msgEl) => {
-                messages = messages.concat(extractCleanTextAndLinks(msgEl));
-            });
+            if (homeResult) {
+                const doc = new DOMParser().parseFromString(homeResult, 'text/html');
+                const fetchedReminder = doc.querySelector('#league_reminders');
+                if (fetchedReminder) {
+                    reminders = extractRichNotificationCards(fetchedReminder, 'reminder');
+                }
+                doc.querySelectorAll('.homepagemessage:not(#league_reminders)').forEach((msgEl) => {
+                    messages = messages.concat(extractRichNotificationCards(msgEl, 'notice'));
+                });
+            }
 
-            renderNotifications(notifContainers, { alerts, reminders, messages });
+            renderNotifications(notifContainers, { alerts, reminders, messages }, ctx);
         } catch (err) {
             console.warn(`${tag} Could not fetch homepage reminders/notices:`, err);
         }
@@ -411,7 +680,7 @@
     // 6. Utility Popover Builder (Shared by Desktop & Mobile)
     // =========================================================================
     function buildUtilityControls(ctx) {
-        // 1. Player Search Control (Fixes Issue 2: Header + Visible Input)
+        // 1. Player Search Control
         const searchBtn = document.createElement('button');
         searchBtn.type = 'button';
         searchBtn.className = 'dnfl-util-btn';
@@ -457,7 +726,7 @@
 
         bindPopoverToggle(searchBtn, searchPopover);
 
-        // 2. Notifications Control (Fixes Issue 3: Bell Icon + Reminders/Notices)
+        // 2. Notifications Control
         const notifBtn = document.createElement('button');
         notifBtn.type = 'button';
         notifBtn.className = 'dnfl-util-btn dnfl-notif-btn';
@@ -768,7 +1037,7 @@
         buildMobileShell(menuEl, desktopList, ctx, accountContainers, notifContainers);
 
         // 4. Populate Account / Welcome Links & Notifications
-        populateAccountMenus(accountContainers);
+        populateAccountMenus(accountContainers, ctx);
         populateNotifications(notifContainers, ctx);
 
         // 5. Wrap Standard MFL Report Tables
