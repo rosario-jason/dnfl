@@ -10,7 +10,7 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "5.16 - DNFL Standing Module Update",
+        VERSION: "5.16 - DNFL Standing Module",
         BASE_URL: "https://dnfl.live/test-v5/scripts/",
 
         STYLESHEETS: [
