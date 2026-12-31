@@ -1,6 +1,6 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_04.scss)
-   ESPN-inspired sticky navbar (Desktop & 2-level Mobile Drawer),
+   DNFL Native MFL Overrides (_mfl-overrides-v5_05.scss)
+   ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
 
@@ -41,10 +41,11 @@ body.dnfl {
     top: 0 !important;
     z-index: 1000 !important;
     width: 100% !important;
-    background-color: var(--dnfl-text-heading, #0f172a) !important;
-    border-bottom: 3px solid var(--dnfl-primary, #0577B1) !important;
-    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.25) !important;
-    font-family: inherit !important;
+    background: #262729 !important;
+    background-color: #262729 !important;
+    border-bottom: none !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
 
     /* Hide native checkbox/label mobile triggers */
     > span,
@@ -56,93 +57,133 @@ body.dnfl {
       display: none !important;
     }
 
-    /* Main Desktop Flex Row */
+    /* Main Desktop Flex Row (Full-Width Edge-to-Edge) */
     > ul {
-      max-width: 1320px;
-      margin: 0 auto !important;
-      padding: 0 0.5rem 0 0 !important;
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 0.75rem 0 0 !important;
       list-style: none !important;
       display: flex !important;
       align-items: stretch !important;
       flex-wrap: nowrap !important;
-      min-height: 52px;
+      min-height: 44px !important;
+      height: 44px !important;
+      background: transparent !important;
       position: relative;
     }
 
-    /* Left ESPN-Style Brand Block ("DNFL" in White on Duke Shale Blue) */
+    /* Remove MFL Dropdown Arrows on Top-Level Items */
+    > ul > li.has-sub > a::after,
+    > ul > li > a::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    /* Left ESPN-Style Brand Block (2-Tone Duke Shale Blue + Slanted Right Edge) */
     li.dnfl-nav-brand {
       display: flex !important;
       align-items: center !important;
-      background-color: var(--dnfl-primary, #0577B1) !important;
-      border-right: 4px solid var(--dnfl-primary-hover, #045e8c) !important;
-      margin-right: 0.5rem !important;
+      background: linear-gradient(
+        to bottom,
+        var(--dnfl-primary, #0577B1) 50%,
+        var(--dnfl-primary-hover, #045e8c) 50%
+      ) !important;
+      clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+      border-right: none !important;
+      margin-right: 0.65rem !important;
       flex-shrink: 0;
 
       a {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        height: 100% !important;
-        padding: 0 1.25rem !important;
+        height: 44px !important;
+        line-height: 44px !important;
+        padding: 0 1.45rem 0 1.1rem !important;
         color: #ffffff !important;
-        font-size: 1.2rem !important;
+        font-size: 1.15rem !important;
         font-weight: 900 !important;
-        letter-spacing: 0.08em !important;
+        font-style: italic !important;
+        letter-spacing: 0.04em !important;
         text-transform: uppercase !important;
         text-decoration: none !important;
+        background: transparent !important;
         white-space: nowrap;
       }
 
-      &:hover {
-        background-color: var(--dnfl-primary-hover, #045e8c) !important;
+      &:hover > a {
+        background: transparent !important;
+        color: #ffffff !important;
+        text-decoration: none !important;
       }
     }
 
-    /* Top-Level Nav Items */
-    > ul > li:not(.dnfl-nav-brand):not(.dnfl-nav-utilities) {
+    /* Top-Level Nav Items (Exclude MFL Icon & Player Search) */
+    > ul > li:not(.dnfl-nav-brand):not(.dnfl-nav-utilities):not(.mfl-icon):not(.player-search) {
       position: relative !important;
       display: flex !important;
       align-items: stretch !important;
       margin: 0 !important;
       padding: 0 !important;
+      background: transparent !important;
 
       > a {
         display: flex !important;
         align-items: center !important;
-        padding: 0 0.85rem !important;
-        color: #e2e8f0 !important;
-        font-size: 0.85rem !important;
-        font-weight: 600 !important;
-        letter-spacing: 0.02em;
+        height: 44px !important;
+        line-height: 44px !important;
+        float: none !important;
+        padding: 0 0.75rem !important;
+        color: #ffffff !important;
+        font-size: 0.875rem !important;
+        font-weight: 400 !important;
+        letter-spacing: 0.01em !important;
+        text-transform: capitalize !important;
         text-decoration: none !important;
+        background: transparent !important;
         white-space: nowrap;
-        transition: background-color var(--dnfl-transition-fast, 0.15s ease),
-          color var(--dnfl-transition-fast, 0.15s ease);
+        transition: color var(--dnfl-transition-fast, 0.15s ease);
       }
 
       &:hover > a,
       &:focus-within > a {
-        background-color: rgba(255, 255, 255, 0.08) !important;
+        background-color: transparent !important;
         color: #ffffff !important;
-        box-shadow: inset 0 -3px 0 var(--dnfl-primary-light, #b6e2ff);
+        box-shadow: none !important;
+        text-decoration: none !important;
       }
 
-      /* Submenu Dropdowns */
+      /* Light Gray Submenu Dropdowns with Shadow & Arrow-Tab */
       > ul {
         display: none;
         position: absolute !important;
-        top: 100% !important;
+        top: calc(100% + 2px) !important;
         left: 0 !important;
         min-width: 210px !important;
-        background-color: var(--dnfl-bg-card, #ffffff) !important;
-        border: 1px solid var(--dnfl-border-subtle, #e2e8f0) !important;
-        border-top: 3px solid var(--dnfl-primary, #0577B1) !important;
-        border-radius: 0 0 var(--dnfl-radius-md, 8px) var(--dnfl-radius-md, 8px) !important;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18) !important;
-        padding: 0.35rem 0 !important;
+        background: #f4f4f5 !important;
+        background-color: #f4f4f5 !important;
+        border: 1px solid #d4d4d8 !important;
+        border-top: 1px solid #d4d4d8 !important;
+        border-radius: 4px !important;
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22) !important;
+        padding: 0.4rem 0 !important;
         margin: 0 !important;
         list-style: none !important;
         z-index: 1050 !important;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: -7px;
+          left: 18px;
+          width: 0;
+          height: 0;
+          border-left: 7px solid transparent;
+          border-right: 7px solid transparent;
+          border-bottom: 7px solid #f4f4f5;
+          filter: drop-shadow(0 -1px 0 #d4d4d8);
+        }
       }
 
       &:hover > ul,
@@ -156,23 +197,28 @@ body.dnfl {
         margin: 0 !important;
         padding: 0 !important;
         width: 100%;
+        background: transparent !important;
+        background-color: transparent !important;
 
         a {
           display: flex !important;
           align-items: center !important;
           justify-content: space-between;
-          padding: 0.5rem 0.9rem !important;
-          color: var(--dnfl-text-heading, #0f172a) !important;
+          padding: 0.45rem 1rem !important;
+          line-height: 1.35 !important;
+          color: #27272a !important;
           font-size: 0.85rem !important;
-          font-weight: 500 !important;
+          font-weight: 400 !important;
+          text-transform: capitalize !important;
           text-decoration: none !important;
           background: transparent !important;
           border: none !important;
           white-space: nowrap;
 
           &:hover {
-            background-color: var(--dnfl-primary-ultra-light, #f0f9ff) !important;
+            background-color: #e4e4e7 !important;
             color: var(--dnfl-primary, #0577B1) !important;
+            text-decoration: none !important;
           }
         }
 
@@ -180,15 +226,16 @@ body.dnfl {
         > ul {
           display: none;
           position: absolute !important;
-          top: -3px !important;
+          top: -4px !important;
           left: 100% !important;
           min-width: 195px !important;
-          background-color: var(--dnfl-bg-card, #ffffff) !important;
-          border: 1px solid var(--dnfl-border-subtle, #e2e8f0) !important;
-          border-top: 3px solid var(--dnfl-primary, #0577B1) !important;
-          border-radius: var(--dnfl-radius-md, 8px) !important;
-          box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18) !important;
-          padding: 0.35rem 0 !important;
+          background: #f4f4f5 !important;
+          background-color: #f4f4f5 !important;
+          border: 1px solid #d4d4d8 !important;
+          border-top: 1px solid #d4d4d8 !important;
+          border-radius: 4px !important;
+          box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22) !important;
+          padding: 0.4rem 0 !important;
           list-style: none !important;
         }
 
@@ -196,6 +243,11 @@ body.dnfl {
           display: block !important;
         }
       }
+    }
+
+    /* ESPN-Style Hover Dimming: Non-hovered menu items dim to muted gray */
+    > ul:hover > li:not(.dnfl-nav-brand):not(.dnfl-nav-utilities):not(.mfl-icon):not(.player-search):not(:hover) > a {
+      color: #8e8e93 !important;
     }
 
     /* Right-Aligned Utility Icons (Search, Notifications, User Settings) */
@@ -206,6 +258,7 @@ body.dnfl {
       gap: 0.25rem;
       position: relative;
       flex-shrink: 0;
+      background: transparent !important;
     }
 
     .dnfl-util-btn {
@@ -213,21 +266,20 @@ body.dnfl {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: var(--dnfl-radius-sm, 4px);
       background: transparent;
       border: none;
-      color: #cbd5e1 !important;
-      font-size: 1rem;
+      color: #d4d4d8 !important;
+      font-size: 0.95rem;
       cursor: pointer;
       text-decoration: none !important;
-      transition: background-color var(--dnfl-transition-fast, 0.15s ease),
-        color var(--dnfl-transition-fast, 0.15s ease);
+      transition: color var(--dnfl-transition-fast, 0.15s ease);
 
       &:hover,
       &.is-active {
-        background-color: rgba(255, 255, 255, 0.12);
+        background-color: transparent;
         color: #ffffff !important;
       }
     }
