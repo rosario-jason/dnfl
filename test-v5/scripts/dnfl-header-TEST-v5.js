@@ -10,11 +10,11 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "5.08 - shell-nav test",
+        VERSION: "5.09 - shell-nav test",
         BASE_URL: "https://dnfl.live/test-v5/scripts/",
 
         STYLESHEETS: [
-            { id: "dnfl-global-css", url: "https://dnfl.live/test-v5/css/dnfl-global-v5_08.css" }
+            { id: "dnfl-global-css", url: "https://dnfl.live/test-v5/css/dnfl-global-v5_09.css" }
         ],
 
         INFRASTRUCTURE: [
@@ -26,7 +26,7 @@
 
         FEATURE_MODULES: [
             // { name: "ui-enhancements", url: "dnfl-ui-enhancements-TEST.js" },
-            { name: "shell-nav",   url: "dnfl-shell-v5_07.js" }
+            { name: "shell-nav",   url: "dnfl-shell-v5_08.js" }
         ],
 
         CONDITIONAL_LIBRARIES: {

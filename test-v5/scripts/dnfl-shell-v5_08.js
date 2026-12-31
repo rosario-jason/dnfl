@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_07.js)
+   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_08.js)
    Duke Networking Fantasy League (DNFL)
    - Injects ESPN-matched left DNFL brand block & right utility icons
    - ESPN-style 2-column Account/Login dropdown (Welcome, Switch to Commissioner,
@@ -11,8 +11,8 @@
 (function (window, document) {
     'use strict';
 
-    if (window.DNFLShellLoaded_v5_07) return;
-    window.DNFLShellLoaded_v5_07 = true;
+    if (window.DNFLShellLoaded_v5_08) return;
+    window.DNFLShellLoaded_v5_08 = true;
 
     window.DNFL = window.DNFL || {};
 
@@ -34,6 +34,46 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
+    }
+
+    function toTitleCase(str) {
+        const cleaned = String(str || '').replace(/\s+/g, ' ').trim();
+        if (!cleaned) return '';
+        const acronyms = new Set(['NFL', 'MFL', 'DNFL', 'IR', 'FA', 'IDP', 'QB', 'RB', 'WR', 'TE', 'PK', 'DEF', 'DST', 'SOS', 'ADP', 'AAV', 'API', 'CSV', 'XML', 'FAQ', 'TS', 'H2H', 'GM']);
+        const smallWords = new Set(['a', 'an', 'and', 'as', 'at', 'but', 'by', 'for', 'in', 'of', 'on', 'or', 'the', 'to', 'vs', 'with']);
+        return cleaned.split(' ').map((word, idx) => {
+            const upper = word.toUpperCase();
+            if (acronyms.has(upper)) return upper;
+            const lower = word.toLowerCase();
+            if (idx > 0 && smallWords.has(lower)) return lower;
+            return lower.replace(/^([^a-zA-Z0-9]*)([a-zA-Z])/, (_, prefix, ch) => prefix + ch.toUpperCase());
+        }).join(' ');
+    }
+
+    function buildSearchFormHtml(menuEl) {
+        const { host, year, leagueId } = getLeagueContext();
+        const existingSearchForm = menuEl ? menuEl.querySelector('li.player-search form') : null;
+        if (existingSearchForm) {
+            const clonedForm = existingSearchForm.cloneNode(true);
+            let lInput = clonedForm.querySelector('input[name="L"]');
+            if (leagueId && (!lInput || !lInput.value)) {
+                if (!lInput) {
+                    lInput = document.createElement('input');
+                    lInput.type = 'hidden';
+                    lInput.name = 'L';
+                    clonedForm.insertBefore(lInput, clonedForm.firstChild);
+                }
+                lInput.value = leagueId;
+            }
+            return clonedForm.outerHTML;
+        }
+        return `
+            <form class="dnfl-search-form" action="${escapeHtml(host + '/' + year + '/player_search')}" method="get">
+                ${leagueId ? `<input type="hidden" name="L" value="${escapeHtml(leagueId)}" />` : ''}
+                <input type="text" name="NAME" placeholder="Search players..." aria-label="Search players" />
+                <button type="submit">Go</button>
+            </form>
+        `;
     }
 
     function getLeagueContext() {
@@ -238,7 +278,7 @@
         myFranchiseLinks.forEach(item => {
             linksHtml += `
                 <li>
-                    <a href="${escapeHtml(item.href)}">${escapeHtml(item.text)}</a>
+                    <a href="${escapeHtml(item.href)}">${escapeHtml(toTitleCase(item.text))}</a>
                 </li>
             `;
         });
@@ -367,31 +407,7 @@
             utilLi.className = 'dnfl-nav-utilities';
 
             // Search Popover (ensure league ID hidden input is always included)
-            const { host, year, leagueId } = getLeagueContext();
-            const existingSearchForm = menuEl.querySelector('li.player-search form');
-            let searchFormHtml = '';
-            if (existingSearchForm) {
-                const clonedForm = existingSearchForm.cloneNode(true);
-                let lInput = clonedForm.querySelector('input[name="L"]');
-                if (leagueId && (!lInput || !lInput.value)) {
-                    if (!lInput) {
-                        lInput = document.createElement('input');
-                        lInput.type = 'hidden';
-                        lInput.name = 'L';
-                        clonedForm.insertBefore(lInput, clonedForm.firstChild);
-                    }
-                    lInput.value = leagueId;
-                }
-                searchFormHtml = clonedForm.outerHTML;
-            } else {
-                searchFormHtml = `
-                    <form class="dnfl-search-form" action="${escapeHtml(host + '/' + year + '/player_search')}" method="get">
-                        ${leagueId ? `<input type="hidden" name="L" value="${escapeHtml(leagueId)}" />` : ''}
-                        <input type="text" name="NAME" placeholder="Search players..." aria-label="Search players" />
-                        <button type="submit">Go</button>
-                    </form>
-                `;
-            }
+            const searchFormHtml = buildSearchFormHtml(menuEl);
 
             const notifData = buildNotificationsContent();
             const accountData = buildAccountPopoverContent(menuEl);
@@ -455,16 +471,35 @@
         const { host, year, leagueId } = getLeagueContext();
         const homeHref = leagueId ? `${host}/${year}/home/${encodeURIComponent(leagueId)}` : `${host}/${year}`;
 
+        const notifData = buildNotificationsContent();
+        const accountDataMobile = buildAccountPopoverContent(menuEl);
+        const searchFormHtml = buildSearchFormHtml(menuEl);
+
         const mobileBar = document.createElement('div');
         mobileBar.className = 'dnfl-mobile-bar';
         mobileBar.innerHTML = `
             <div class="dnfl-mobile-left">
-                <button type="button" class="dnfl-mobile-toggle" aria-label="Open Menu">
+                <button type="button" class="dnfl-mobile-toggle" aria-label="Open Menu" aria-expanded="false">
                     <i class="fa-solid fa-bars"></i>
                 </button>
                 <a class="dnfl-mobile-brand" href="${escapeHtml(homeHref)}">DNFL</a>
             </div>
-            <div class="dnfl-mobile-right"></div>
+            <div class="dnfl-mobile-right">
+                <button type="button" class="dnfl-util-btn" data-dnfl-pop="notif" aria-label="Notifications" title="Notifications">
+                    <i class="fa-regular fa-bell"></i>
+                    ${notifData.count > 0 ? `<span class="dnfl-notif-badge">${notifData.count}</span>` : ''}
+                </button>
+                <div class="dnfl-util-popover dnfl-notif-popover" data-dnfl-pop-panel="notif">
+                    ${notifData.html}
+                </div>
+
+                <button type="button" class="dnfl-util-btn" data-dnfl-pop="account" aria-label="Account" title="Account">
+                    <i class="fa-regular fa-circle-user"></i>
+                </button>
+                <div class="dnfl-util-popover dnfl-account-popover ${accountDataMobile.isLoggedIn ? '' : 'is-logged-out'}" data-dnfl-pop-panel="account">
+                    ${accountDataMobile.html}
+                </div>
+            </div>
         `;
 
         const drawer = document.createElement('div');
@@ -472,6 +507,7 @@
         drawer.innerHTML = `
             <div class="dnfl-mobile-rail"></div>
             <div class="dnfl-mobile-panel">
+                <div class="dnfl-mobile-search-box">${searchFormHtml}</div>
                 <div class="dnfl-mobile-panel-title">Menu</div>
                 <ul class="dnfl-mobile-panel-list"></ul>
             </div>
@@ -529,16 +565,16 @@
 
             let html = '';
             if (cat.subLinks.length === 0 && cat.href) {
-                html += `<li><a href="${escapeHtml(cat.href)}">${escapeHtml(cat.title)}</a></li>`;
+                html += `<li><a href="${escapeHtml(cat.href)}">${escapeHtml(toTitleCase(cat.title))}</a></li>`;
             } else {
                 cat.subLinks.forEach(item => {
                     if (item.nested && item.nested.length > 0) {
-                        html += `<li class="dnfl-mobile-sublabel">${escapeHtml(item.text)}</li>`;
+                        html += `<li class="dnfl-mobile-sublabel">${escapeHtml(toTitleCase(item.text))}</li>`;
                         item.nested.forEach(n => {
-                            html += `<li class="dnfl-mobile-nested"><a href="${escapeHtml(n.href)}">${escapeHtml(n.text)}</a></li>`;
+                            html += `<li class="dnfl-mobile-nested"><a href="${escapeHtml(n.href)}">${escapeHtml(toTitleCase(n.text))}</a></li>`;
                         });
                     } else if (item.text) {
-                        html += `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.text)}</a></li>`;
+                        html += `<li><a href="${escapeHtml(item.href)}">${escapeHtml(toTitleCase(item.text))}</a></li>`;
                     }
                 });
             }
@@ -557,12 +593,47 @@
         });
 
         const toggleBtn = mobileBar.querySelector('.dnfl-mobile-toggle');
-        toggleBtn.addEventListener('click', () => {
-            const isOpen = drawer.classList.toggle('is-open');
+
+        function setDrawerOpen(isOpen) {
+            drawer.classList.toggle('is-open', isOpen);
             document.body.classList.toggle('dnfl-drawer-open', isOpen);
-            if (isOpen && categories.length > 0) {
-                renderCategory(0);
+            toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            toggleBtn.setAttribute('aria-label', isOpen ? 'Close Menu' : 'Open Menu');
+            const icon = toggleBtn.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('fa-bars', !isOpen);
+                icon.classList.toggle('fa-xmark', isOpen);
             }
+        }
+
+        toggleBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const isOpen = !drawer.classList.contains('is-open');
+            setDrawerOpen(isOpen);
+            if (isOpen) {
+                closeAllPopovers(null);
+                if (categories.length > 0) renderCategory(0);
+            }
+        });
+
+        // Mobile bar utility popovers (Notifications & Account)
+        mobileBar.querySelectorAll('.dnfl-mobile-right .dnfl-util-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const key = btn.getAttribute('data-dnfl-pop');
+                const panel = mobileBar.querySelector(`.dnfl-mobile-right [data-dnfl-pop-panel="${key}"]`);
+                if (!panel) return;
+                const willOpen = !panel.classList.contains('is-open');
+                setDrawerOpen(false);
+                closeAllPopovers(panel);
+                panel.classList.toggle('is-open', willOpen);
+                btn.classList.toggle('is-active', willOpen);
+            });
+        });
+
+        mobileBar.querySelectorAll('.dnfl-mobile-right .dnfl-util-popover').forEach(pop => {
+            pop.addEventListener('click', (e) => e.stopPropagation());
         });
     }
 
@@ -585,22 +656,35 @@
 
                 window.DNFL._fetchedWelcomeEl = fetchedWelcome;
                 const accountData = buildAccountPopoverContent(menuEl);
-                const pop = menuEl.querySelector('[data-dnfl-pop-panel="account"]');
-                if (pop) {
+                menuEl.querySelectorAll('[data-dnfl-pop-panel="account"]').forEach(pop => {
                     pop.innerHTML = accountData.html;
                     pop.classList.toggle('is-logged-out', !accountData.isLoggedIn);
-                }
+                });
             })
             .catch(() => {});
     }
 
+    function wrapReportTables() {
+        const tables = document.querySelectorAll('table.report:not(.dnfl-table):not(#welcome):not(.toggle_login_content):not(.toggle_search_content)');
+        tables.forEach(tbl => {
+            if (tbl.closest('.dnfl-table-wrapper') || tbl.closest('.dnfl-notif-card-details')) return;
+            const wrapper = document.createElement('div');
+            wrapper.className = 'dnfl-table-wrapper';
+            tbl.parentNode.insertBefore(wrapper, tbl);
+            wrapper.appendChild(tbl);
+        });
+    }
+
     function init() {
         const menuEl = document.querySelector('.myfantasyleague_menu');
-        if (!menuEl) return;
+        if (menuEl) {
+            initDesktopShell(menuEl);
+            initMobileShell(menuEl);
+            hydrateWelcomeModule(menuEl);
+        }
 
-        initDesktopShell(menuEl);
-        initMobileShell(menuEl);
-        hydrateWelcomeModule(menuEl);
+        wrapReportTables();
+        setTimeout(wrapReportTables, 600);
 
         if (!document.body.dataset.dnflShellBound) {
             document.addEventListener('click', () => closeAllPopovers(null));
