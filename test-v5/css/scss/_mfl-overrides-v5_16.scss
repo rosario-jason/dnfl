@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_15.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_16.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -1196,12 +1196,12 @@ body.dnfl {
      6. Franchise Icons & Logos
      ------------------------------------------------------------------------ */
   .franchiseicon {
-    min-width: 1.5rem !important;
-    max-width: 1.5rem !important;
-    width: 1.5rem !important;
-    min-height: 1.5rem !important;
-    max-height: 1.5rem !important;
-    height: 1.5rem !important;
+    min-width: 2.5rem !important;
+    max-width: 2.5rem !important;
+    width: 2.5rem !important;
+    min-height: 2.5rem !important;
+    max-height: 2.5rem !important;
+    height: 2.5rem !important;
     aspect-ratio: 1 / 1 !important;
     object-fit: cover !important;
     border-radius: 25% !important;

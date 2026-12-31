@@ -1332,7 +1332,7 @@ a.dnfl-btn-secondary:hover,
 }
 
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_15.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_16.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -2431,12 +2431,12 @@ body.dnfl {
      ------------------------------------------------------------------------ */
 }
 body.dnfl .franchiseicon {
-  min-width: 1.5rem !important;
-  max-width: 1.5rem !important;
-  width: 1.5rem !important;
-  min-height: 1.5rem !important;
-  max-height: 1.5rem !important;
-  height: 1.5rem !important;
+  min-width: 2.5rem !important;
+  max-width: 2.5rem !important;
+  width: 2.5rem !important;
+  min-height: 2.5rem !important;
+  max-height: 2.5rem !important;
+  height: 2.5rem !important;
   aspect-ratio: 1/1 !important;
   -o-object-fit: cover !important;
      object-fit: cover !important;
