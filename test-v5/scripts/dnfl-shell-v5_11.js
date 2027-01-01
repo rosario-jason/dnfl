@@ -1,7 +1,7 @@
 /* ==========================================================================
-   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_10.js)
+   DNFL Navigation Shell & Utility Controls (dnfl-shell-v5_11.js)
    Duke Networking Fantasy League (DNFL)
-   - Injects ESPN-matched left DNFL brand block & right utility icons
+   - Injects ESPN-matched left brand block (window.DNFL.brandName || 'DNFL') & right utility icons
    - ESPN-style 2-column Account/Login dropdown (Welcome, Switch to Commissioner,
      My Franchise links, Log Out + right-hand Team Logo/Franchise/Login card)
    - Logged-out state shows only the Log In link
@@ -11,8 +11,8 @@
 (function (window, document) {
     'use strict';
 
-    if (window.DNFLShellLoaded_v5_10) return;
-    window.DNFLShellLoaded_v5_10 = true;
+    if (window.DNFLShellLoaded_v5_11) return;
+    window.DNFLShellLoaded_v5_11 = true;
 
     window.DNFL = window.DNFL || {};
 
@@ -85,6 +85,13 @@
         'rosters': 'Rosters',
         'history': 'History'
     };
+
+    function getBrandName() {
+        const custom = window.DNFL && typeof window.DNFL.brandName === 'string'
+            ? window.DNFL.brandName.trim()
+            : '';
+        return custom || 'DNFL';
+    }
 
     function getMobileShortName(title) {
         const cleaned = String(title || '').replace(/\s+/g, ' ').trim();
@@ -458,14 +465,19 @@
         const mainUl = menuEl.querySelector(':scope > ul');
         if (!mainUl) return;
 
-        // 1. Inject Left Brand Block ("DNFL")
-        if (!mainUl.querySelector('li.dnfl-nav-brand')) {
+        // 1. Inject Left Brand Block (window.DNFL.brandName || 'DNFL')
+        const brandName = getBrandName();
+        const existingBrandLink = mainUl.querySelector('li.dnfl-nav-brand > a');
+        if (!existingBrandLink) {
             const { host, year, leagueId } = getLeagueContext();
             const homeHref = leagueId ? `${host}/${year}/home/${encodeURIComponent(leagueId)}` : `${host}/${year}`;
             const brandLi = document.createElement('li');
             brandLi.className = 'dnfl-nav-brand';
-            brandLi.innerHTML = `<a href="${escapeHtml(homeHref)}" title="DNFL Home">DNFL</a>`;
+            brandLi.innerHTML = `<a href="${escapeHtml(homeHref)}" title="${escapeHtml(brandName)} Home">${escapeHtml(brandName)}</a>`;
             mainUl.insertBefore(brandLi, mainUl.firstChild);
+        } else {
+            existingBrandLink.textContent = brandName;
+            existingBrandLink.title = `${brandName} Home`;
         }
 
         // 2. Inject Right Utility Controls (Search, Notifications, Account)
@@ -533,7 +545,13 @@
     }
 
     function initMobileShell(menuEl) {
-        if (menuEl.querySelector('.dnfl-mobile-bar')) return;
+        const brandName = getBrandName();
+        const existingMobileBar = menuEl.querySelector('.dnfl-mobile-bar');
+        if (existingMobileBar) {
+            const mobileBrandEl = existingMobileBar.querySelector('.dnfl-mobile-brand');
+            if (mobileBrandEl) mobileBrandEl.textContent = brandName;
+            return;
+        }
 
         const { host, year, leagueId } = getLeagueContext();
         const homeHref = leagueId ? `${host}/${year}/home/${encodeURIComponent(leagueId)}` : `${host}/${year}`;
@@ -549,7 +567,7 @@
                 <button type="button" class="dnfl-mobile-toggle" aria-label="Open Menu" aria-expanded="false">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <a class="dnfl-mobile-brand" href="${escapeHtml(homeHref)}">DNFL</a>
+                <a class="dnfl-mobile-brand" href="${escapeHtml(homeHref)}">${escapeHtml(brandName)}</a>
             </div>
             <div class="dnfl-mobile-right">
                 <button type="button" class="dnfl-util-btn" data-dnfl-pop="notif" aria-label="Notifications" title="Notifications">
