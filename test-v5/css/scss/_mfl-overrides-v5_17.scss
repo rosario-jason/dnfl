@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_16.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_17.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -41,6 +41,7 @@ body.dnfl {
     top: 0 !important;
     z-index: 1000 !important;
     width: 100% !important;
+    margin-bottom: 1rem !important;
     background: #262729 !important;
     background-color: #262729 !important;
     border-bottom: none !important;

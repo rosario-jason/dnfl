@@ -112,7 +112,7 @@
   --dnfl-radius-lg: 12px; /* Card & Modal Container Corner Curve */
   --dnfl-radius-md: 8px; /* Control Input & Toolbar Corner Curve */
   --dnfl-radius-sm: 4px; /* Badge & Button Corner Curve */
-  --dnfl-shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4); /* Card Elevation Shadow */
+  --dnfl-shadow-card: none; /* Card Elevation Shadow */
   --dnfl-shadow-subtle: 0 1px 3px rgba(0, 0, 0, 0.05); /* Subtle Component Elevation */
   --dnfl-transition-fast: 0.15s ease; /* Button Hover & Focus Motion */
   --dnfl-transition-smooth: 0.2s ease; /* Accordion Expansion & Row Hover Motion */
@@ -2266,7 +2266,7 @@ a.dnfl-btn-secondary:hover,
 }
 
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_16.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_17.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -2308,6 +2308,7 @@ body.dnfl .myfantasyleague_menu {
   top: 0 !important;
   z-index: 1000 !important;
   width: 100% !important;
+  margin-bottom: 1rem !important;
   background: #262729 !important;
   background-color: #262729 !important;
   border-bottom: none !important;
