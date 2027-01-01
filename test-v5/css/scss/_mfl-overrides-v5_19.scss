@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_18.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_19.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -83,6 +83,7 @@ body.dnfl {
 
     /* Left ESPN-Style Brand Block (2-Tone Duke Shale Blue + Slanted Right Edge) */
     li.dnfl-nav-brand {
+      position: relative !important;
       display: flex !important;
       align-items: center !important;
       background: linear-gradient(
@@ -94,6 +95,23 @@ body.dnfl {
       border-right: none !important;
       margin-right: 0.65rem !important;
       flex-shrink: 0;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 14px;
+        background: rgba(0, 0, 0, 0.3);
+        clip-path: polygon(
+          calc(100% - 4px) 0,
+          100% 0,
+          calc(100% - 10px) 100%,
+          calc(100% - 14px) 100%
+        );
+        pointer-events: none;
+      }
 
       a {
         display: flex !important;
@@ -830,6 +848,7 @@ body.dnfl {
       }
 
       .dnfl-mobile-brand {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -849,6 +868,23 @@ body.dnfl {
         text-transform: uppercase;
         text-decoration: none !important;
         white-space: nowrap;
+
+        &::after {
+          content: "";
+          position: absolute;
+          top: 0;
+          right: 0;
+          bottom: 0;
+          width: 14px;
+          background: rgba(0, 0, 0, 0.3);
+          clip-path: polygon(
+            calc(100% - 4px) 0,
+            100% 0,
+            calc(100% - 10px) 100%,
+            calc(100% - 14px) 100%
+          );
+          pointer-events: none;
+        }
       }
 
       .dnfl-mobile-right {

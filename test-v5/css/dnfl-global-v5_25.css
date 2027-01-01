@@ -2266,7 +2266,7 @@ a.dnfl-btn-secondary:hover,
 }
 
 /* ==========================================================================
-   DNFL Native MFL Overrides (_mfl-overrides-v5_18.scss)
+   DNFL Native MFL Overrides (_mfl-overrides-v5_19.scss)
    ESPN-matched edge-to-edge obsidian navbar (Desktop & 2-level Mobile Drawer),
    hidden MFL header/tabs/reminders, card-styled .report tables, and forms.
    ========================================================================== */
@@ -2353,6 +2353,7 @@ body.dnfl .myfantasyleague_menu {
   /* Left ESPN-Style Brand Block (2-Tone Duke Shale Blue + Slanted Right Edge) */
 }
 body.dnfl .myfantasyleague_menu li.dnfl-nav-brand {
+  position: relative !important;
   display: flex !important;
   align-items: center !important;
   background: linear-gradient(to bottom, var(--dnfl-primary, #0577B1) 50%, var(--dnfl-primary-hover, #045e8c) 50%) !important;
@@ -2360,6 +2361,17 @@ body.dnfl .myfantasyleague_menu li.dnfl-nav-brand {
   border-right: none !important;
   margin-right: 0.65rem !important;
   flex-shrink: 0;
+}
+body.dnfl .myfantasyleague_menu li.dnfl-nav-brand::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  background: rgba(0, 0, 0, 0.3);
+  clip-path: polygon(calc(100% - 4px) 0, 100% 0, calc(100% - 10px) 100%, calc(100% - 14px) 100%);
+  pointer-events: none;
 }
 body.dnfl .myfantasyleague_menu li.dnfl-nav-brand a {
   display: flex !important;
@@ -3030,6 +3042,7 @@ body.dnfl {
     cursor: pointer;
   }
   body.dnfl .myfantasyleague_menu .dnfl-mobile-brand {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3045,6 +3058,17 @@ body.dnfl {
     text-transform: uppercase;
     text-decoration: none !important;
     white-space: nowrap;
+  }
+  body.dnfl .myfantasyleague_menu .dnfl-mobile-brand::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 14px;
+    background: rgba(0, 0, 0, 0.3);
+    clip-path: polygon(calc(100% - 4px) 0, 100% 0, calc(100% - 10px) 100%, calc(100% - 14px) 100%);
+    pointer-events: none;
   }
   body.dnfl .myfantasyleague_menu .dnfl-mobile-right {
     display: flex;
