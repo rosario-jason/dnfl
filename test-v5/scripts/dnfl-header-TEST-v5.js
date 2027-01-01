@@ -10,7 +10,7 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "5.23 - DNFL Modules CSS Fix",
+        VERSION: "5.24 - DNFL LTS",
         BASE_URL: "https://dnfl.live/test-v5/scripts/",
 
         STYLESHEETS: [
@@ -27,10 +27,11 @@
         FEATURE_MODULES: [
             // { name: "ui-enhancements", url: "dnfl-ui-enhancements-TEST.js" },
             { name: "shell-nav",   url: "dnfl-shell-v5_10.js" },
+            { name: "rules",     url: "dnfl-rules.js" },
             { name: "standings", url: "dnfl-standings-v4_13.js" },
             { name: "rankings",  url: "dnfl-rankings-v4_14.js" },
-            { name: "podcast",   url: "dnfl-podcast.js" },
-            { name: "rules",     url: "dnfl-rules.js" }
+            { name: "lts",       url: "dnfl-lts.js" },
+            { name: "podcast",   url: "dnfl-podcast.js" }
         ],
 
         CONDITIONAL_LIBRARIES: {
