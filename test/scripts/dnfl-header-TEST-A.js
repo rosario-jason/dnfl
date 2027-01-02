@@ -10,7 +10,7 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "Rules_TEST-7",
+        VERSION: "TEST A LTS v5_02",
         BASE_URL: "https://dnfl.live/test/scripts/",
 
         STYLESHEETS: [
