@@ -10,7 +10,7 @@
     // 1. Expanded Framework Configuration
     // =========================================================================
     const CONFIG = {
-        VERSION: "DNFL Standings v4.13",
+        VERSION: "DNFL LTS v5.02",
         BASE_URL: "https://dnfl.live/scripts/",
 
         STYLESHEETS: [
@@ -32,7 +32,7 @@
             { name: "podcast",   url: "dnfl-podcast.js" },
             { name: "rules",     url: "dnfl-rules.js" },
             { name: "exporter",  url: "dnfl-exporter-v4_22.js" },
-            { name: "lts",       url: "dnfl-lts.js" },
+            { name: "lts",       url: "dnfl-lts-v5_02.js" },
             { name: "waivers",   url: "dnfl-waivers-v4_13.js" },
             { name: "bracket",   url: "dnfl-bracket-v1.js" }
         ],

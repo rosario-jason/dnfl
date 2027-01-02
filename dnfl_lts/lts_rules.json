@@ -1,0 +1,58 @@
+{
+  "__README": [
+    "===================================================================",
+    " DNFL LAST TEAM STANDING (LTS) & HIGH SCORE CONFIGURATION GUIDE",
+    "===================================================================",
+    " LOCATION: [suspicious link removed]",
+    " YEAR KEYS:",
+    "   - Exact year ('2026'), range ('2006-2023'), comma list ('2024,2025'),",
+    "     or 'default' fallback.",
+    " FIELDS EXPLANATION:",
+    "   - lts_isEnabled      : true/false (Enable Last Team Standing tracker)",
+    "   - highScore_isEnabled: true/false (Enable Weekly High Score winner)",
+    "   - lts_startWeek      : Regular season week LTS eliminations begin (e.g. 1 or 2)",
+    "   - leagueOverrides    : Optional per-leagueId overrides (e.g. '22972')",
+    "   - conferenceOverrides: Optional per-conference overrides (e.g. '00', '01', '02')",
+    "==================================================================="
+  ],
+
+  "2006-2023": {
+    "default": {
+      "lts_isEnabled": true,
+      "highScore_isEnabled": true,
+      "lts_startWeek": 1
+    }
+  },
+
+  "2024": {
+    "default": {
+      "lts_isEnabled": true,
+      "highScore_isEnabled": true,
+      "lts_startWeek": 1
+    }
+  },
+
+  "2025": {
+    "default": {
+      "lts_isEnabled": true,
+      "highScore_isEnabled": true,
+      "lts_startWeek": 1
+    }
+  },
+
+  "2026": {
+    "default": {
+      "lts_isEnabled": true,
+      "highScore_isEnabled": true,
+      "lts_startWeek": 1
+    }
+  },
+
+  "default": {
+    "default": {
+      "lts_isEnabled": true,
+      "highScore_isEnabled": true,
+      "lts_startWeek": 1
+    }
+  }
+}
