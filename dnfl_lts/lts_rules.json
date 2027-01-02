@@ -16,15 +16,19 @@
     "==================================================================="
   ],
 
-  "2006-2025": {
-    "default": {
-      "lts_isEnabled": true,
-      "highScore_isEnabled": true,
-      "lts_startWeek": 1
-    }
-  },
+  "_seasonNotes": [
+    "===================================================================",
+    " HISTORIC SEASON LTS REFERENCE",
+    "===================================================================",
+    " - 2006      : 2 conf, 13 teams/conf, 13-wk reg season | LTS Wks 2-13 (default)",
+    " - 2007-2023 : 2 conf, 12 teams/conf, 12-wk reg season | LTS Wks 2-12 (default; no 2020 season)",
+    " - 2024      : 2 conf, 12 teams/conf, 13-wk reg season | LTS Wks 2-12 (default)",
+    " - 2025      : 2 conf, 14 teams/conf, 13-wk reg season | LTS Wks 1-13 (override: lts_startWeek = 1)",
+    " - 2026      : 3 conf, 12 teams/conf, 12-wk reg season | LTS Wks 2-12 (default)",
+    "==================================================================="
+  ],
 
-  "2026": {
+  "default": {
     "default": {
       "lts_isEnabled": true,
       "highScore_isEnabled": true,
@@ -32,7 +36,7 @@
     }
   },
 
-  "default": {
+  "2025": {
     "default": {
       "lts_isEnabled": true,
       "highScore_isEnabled": true,
