@@ -16,23 +16,7 @@
     "==================================================================="
   ],
 
-  "2006-2023": {
-    "default": {
-      "lts_isEnabled": true,
-      "highScore_isEnabled": true,
-      "lts_startWeek": 1
-    }
-  },
-
-  "2024": {
-    "default": {
-      "lts_isEnabled": true,
-      "highScore_isEnabled": true,
-      "lts_startWeek": 1
-    }
-  },
-
-  "2025": {
+  "2006-2025": {
     "default": {
       "lts_isEnabled": true,
       "highScore_isEnabled": true,
@@ -44,7 +28,7 @@
     "default": {
       "lts_isEnabled": true,
       "highScore_isEnabled": true,
-      "lts_startWeek": 1
+      "lts_startWeek": 2
     }
   },
 
