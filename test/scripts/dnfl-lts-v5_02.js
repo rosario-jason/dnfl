@@ -1,7 +1,12 @@
 /**
  * Duke Networking Fantasy League (DNFL) Framework
- * Last Team Standing (LTS) & High Score Tracker Module v2.30
- * File: dnfl-lts-v2_30.js
+ * Last Team Standing (LTS) & High Score Tracker Module v5.02
+ * File: dnfl-lts.js
+ *
+ * Updates in v5.02:
+ * - Consolidated rules lookup from root 'https://dnfl.live/dnfl_lts/lts_rules.json'
+ * - Supports year-keyed rules (exact year, 'start-end' range, comma list, 'default')
+ *   matching dnfl-standings.js / standings_rules.json
  */
 (function() {
     'use strict';
@@ -21,7 +26,7 @@
         var pathSegments = window.location.pathname.split('/');
         var foundYear = pathSegments.find(function(s) { return /^20\d{2}$/.test(s); });
         if (foundYear) return foundYear;
-        return '2026';
+        return new Date().getFullYear().toString();
     })();
 
     var cachedLeague = null;
@@ -92,16 +97,52 @@
         return null;
     }
 
-    function getConferenceRules(confId) {
+    function getYearRules() {
         if (!cachedRulesConfig || typeof cachedRulesConfig !== 'object') {
+            return null;
+        }
+
+        // Backward compatibility if a legacy single-year lts_rules.json is loaded
+        if (cachedRulesConfig['default'] && typeof cachedRulesConfig['default'].lts_isEnabled === 'boolean') {
+            return cachedRulesConfig;
+        }
+
+        var yr = parseInt(targetYear, 10);
+        if (cachedRulesConfig[targetYear]) return cachedRulesConfig[targetYear];
+        if (cachedRulesConfig[yr]) return cachedRulesConfig[yr];
+
+        for (var key in cachedRulesConfig) {
+            if (!Object.prototype.hasOwnProperty.call(cachedRulesConfig, key)) continue;
+            if (key.indexOf('_') === 0) continue;
+            if (key.indexOf('-') !== -1) {
+                var parts = key.split('-');
+                var start = parseInt(parts[ 0 ].trim(), 10);
+                var end = parseInt(parts[ 1 ].trim(), 10);
+                if (!isNaN(start) && !isNaN(end) && yr >= start && yr <= end) {
+                    return cachedRulesConfig[key];
+                }
+            }
+            if (key.indexOf(',') !== -1) {
+                var yearList = key.split(',').map(function(s) { return parseInt(s.trim(), 10); });
+                if (yearList.indexOf(yr) !== -1) {
+                    return cachedRulesConfig[key];
+                }
+            }
+        }
+        return cachedRulesConfig['default'] || null;
+    }
+
+    function getConferenceRules(confId) {
+        var yearConfig = getYearRules();
+        if (!yearConfig || typeof yearConfig !== 'object') {
             return { isValid: false, errorType: 'missing' };
         }
 
         var leagueId = getLeagueId();
         var confKey = norm(confId) || 'default';
 
-        var leagueObj = (cachedRulesConfig.leagueOverrides && cachedRulesConfig.leagueOverrides[leagueId])
-            ? cachedRulesConfig.leagueOverrides[leagueId] : null;
+        var leagueObj = (yearConfig.leagueOverrides && yearConfig.leagueOverrides[leagueId])
+            ? yearConfig.leagueOverrides[leagueId] : null;
 
         var overrides = null;
         var globalDefaults = null;
@@ -112,12 +153,12 @@
             globalDefaults = leagueObj['default'] || null;
         }
 
-        if (!overrides && cachedRulesConfig.conferenceOverrides) {
-            overrides = cachedRulesConfig.conferenceOverrides[confKey] || null;
+        if (!overrides && yearConfig.conferenceOverrides) {
+            overrides = yearConfig.conferenceOverrides[confKey] || null;
         }
 
         if (!globalDefaults) {
-            globalDefaults = cachedRulesConfig['default'] || null;
+            globalDefaults = yearConfig['default'] || (typeof yearConfig.lts_isEnabled === 'boolean' ? yearConfig : null);
         }
 
         if (!globalDefaults || typeof globalDefaults !== 'object') {
@@ -167,7 +208,7 @@
         var controlsBox = document.getElementById('dnfl-lts-toolbar');
 
         var selectedConf = confSelect ? confSelect.value : '';
-        var selectedConfVal = selectedConf || (cachedConferences && cachedConferences.length > 0 ? cachedConferences[0].id : '');
+        var selectedConfVal = selectedConf || (cachedConferences && cachedConferences.length > 0 ? cachedConferences[ 0 ].id : '');
 
         var confObj = cachedConferences.find(function(c) { return norm(c.id) === norm(selectedConfVal); });
         var confName = confObj ? confObj.name : 'Conference';
@@ -261,14 +302,20 @@
             }
             if (infoBanner) {
                 infoBanner.classList.remove('dnfl-is-hidden');
-                infoBanner.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Weekly scores summary will populate once Week 1 scores are finalized.';
+                infoBanner.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Last Team Standing will activate once Week 1 scores are finalized.';
             }
 
             var ltsOnPre = rules.lts_isEnabled;
             var hsOnPre = rules.highScore_isEnabled;
             var cardTitleElemPre = document.getElementById('dnfl-lts-card-title');
             if (cardTitleElemPre) {
-                cardTitleElemPre.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> DNFL - Pre-Season Mode';
+                if (ltsOnPre) {
+                    cardTitleElemPre.innerHTML = '<i class="fa-solid fa-skull"></i> ' + confName + ' Last Team Standing';
+                } else if (hsOnPre) {
+                    cardTitleElemPre.innerHTML = '<i class="fa-solid fa-star"></i> ' + confName + ' Weekly High Scores';
+                } else {
+                    cardTitleElemPre.innerHTML = '<i class="fa-solid fa-list"></i> ' + confName + ' Weekly Summary';
+                }
             }
             return;
         }
@@ -290,7 +337,7 @@
             if (ltsOn) {
                 cardTitleElem.innerHTML = '<i class="fa-solid fa-skull"></i> ' + confName + ' Last Team Standing';
             } else if (hsOn) {
-                cardTitleElem.innerHTML = '<i class="fa-solid fa-star"></i> ' + confName + ' Weekly High Score Winners';
+                cardTitleElem.innerHTML = '<i class="fa-solid fa-star"></i> ' + confName + ' Weekly High Scores';
             } else {
                 cardTitleElem.innerHTML = '<i class="fa-solid fa-list"></i> ' + confName + ' Weekly Summary';
             }
@@ -546,7 +593,7 @@
 
         if (weeklySummaries.length === 0) {
             summarySection.classList.remove('dnfl-is-hidden');
-            container.innerHTML = '<div class="dnfl-status-loading"><i class="fa-solid fa-clock-rotate-left"></i> Weekly scores summary will populate once Week 1 scores are finalized.</div>';
+            container.innerHTML = '<div class="dnfl-status-loading"><i class="fa-solid fa-clock-rotate-left"></i> Last Team Standing will activate once Week 1 scores are finalized.</div>';
             return;
         }
 
@@ -717,15 +764,15 @@
         var leagueId = getLeagueId();
 
         try {
-            var rulesUrl = 'https://dnfl.live/dnfl_lts/' + activeYear + '/lts_rules.json?L=' + leagueId;
+            var rulesUrl = 'https://dnfl.live/dnfl_lts/lts_rules.json';
 
             var results = await Promise.all([
                 apiClient.fetchData('league', { L: leagueId, YEAR: activeYear }, { ttl: (apiClient.TTL && apiClient.TTL.WEEKLY) || 604800000 }).catch(function() { return {}; }),
                 apiClient.fetchRawText(rulesUrl, { ttl: (apiClient.TTL && apiClient.TTL.DAILY) || 86400000 }).catch(function() { return null; })
             ]);
 
-            var leagueData = results[0] || {};
-            var rawRules = results[1];
+            var leagueData = results[ 0 ] || {};
+            var rawRules = results[ 1 ];
 
             cachedLeague = leagueData.league || leagueData || {};
             cachedFranchises = toArray(cachedLeague.franchises && cachedLeague.franchises.franchise);

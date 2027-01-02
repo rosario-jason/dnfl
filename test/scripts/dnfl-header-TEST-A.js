@@ -31,7 +31,7 @@
             { name: "podcast",   url: "dnfl-podcast-v4_11.js" },
             { name: "rules",     url: "dnfl-rules-v4_12-TEST-7.js" },
             { name: "exporter",  url: "dnfl-exporter-v4_11.js" },
-            { name: "lts",       url: "dnfl-lts-v4_11.js" }
+            { name: "lts",       url: "dnfl-lts-v5_02.js" }
         ],
 
         CONDITIONAL_LIBRARIES: {

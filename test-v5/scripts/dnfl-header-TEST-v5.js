@@ -30,7 +30,7 @@
             { name: "rules",     url: "dnfl-rules.js" },
             { name: "standings", url: "dnfl-standings-v4_13.js" },
             { name: "rankings",  url: "dnfl-rankings-v4_14.js" },
-            { name: "lts",       url: "dnfl-lts.js" },
+            { name: "lts",       url: "dnfl-lts-v5_02.js" },
             { name: "podcast",   url: "dnfl-podcast.js" }
         ],
 
